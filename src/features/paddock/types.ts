@@ -35,7 +35,7 @@ export type CharityStoryTeaser = {
   body?: string | null;
 };
 
-export type CurrentCharity = { name: string; url: string | null; logoUrl?: string | null };
+export type CurrentCharity = { id?: string; name: string; url: string | null; logoUrl?: string | null; description?: string | null };
 
 export type Charity = {
   charityName: string;

@@ -73,6 +73,26 @@ describe('charityView', () => {
     expect(screen.getByTestId('charity-row-1-chevron')).toBeOnTheScreen();
   });
 
+  it('lists every partner with logo and description, and survives malformed cached entries', () => {
+    const charities = [
+      { id: 'c1', name: 'A', url: null, logoUrl: 'https://img/a.png', description: 'Helps jockeys.' },
+      { id: 'c2', name: 'B', url: 'https://b.ie', logoUrl: null, description: null },
+      null,
+      { id: 'c3', url: null },
+    ] as unknown as Charity['charities'];
+    render(<CharityView {...base} poll={POLL} charity={{ ...CHARITY, charities }} />);
+    expect(screen.getByText('Helps jockeys.')).toBeOnTheScreen();
+    expect(screen.getByTestId('charity-logo-0')).toBeOnTheScreen();
+    expect(screen.queryByTestId('charity-logo-1')).toBeNull();
+    expect(screen.getByText('B')).toBeOnTheScreen();
+    expect(screen.queryByTestId('charity-row-2')).toBeNull();
+  });
+
+  it('shows the description of the single charity from the old payload', () => {
+    render(<CharityView {...base} charity={CHARITY} poll={POLL} />);
+    expect(screen.getByText('Supporting jockeys after injury.')).toBeOnTheScreen();
+  });
+
   it('opens the latest story and shows read time only when measurable', () => {
     const { rerender } = render(<CharityView {...base} charity={CHARITY} poll={POLL} />);
     fireEvent.press(screen.getByTestId('charity-story-n1'));

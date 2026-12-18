@@ -23,6 +23,7 @@ import { AnimatedScrollView, CollapsingTitle, CompactHeaderBar, useScrollHeader 
 import { useTabScrollToTop } from '@/components/ui/scroll-to-top';
 import { useTabBarContentPadding } from '@/components/ui/tab-bar-layout';
 import { useAuthStore } from '@/features/auth/use-auth-store';
+import { useFeedChips } from '@/features/member-content/api/use-feed-chips';
 import { useCharity } from '@/features/paddock/api/use-charity';
 import { useOffers } from '@/features/paddock/api/use-offers';
 import { JourneyCard } from '@/features/paddock/components/journey-card';
@@ -34,6 +35,8 @@ import { EntranceItem, isFirstLoad, SkeletonSwap, useFirstLoadEntrance } from '@
 
 const TILE_PLUM: TileSpec = { kind: 'gem', colourway: 'plum', turn: 0 };
 const TILE_GREEN: TileSpec = { kind: 'gem', colourway: 'green', turn: 0 };
+const TILE_PLUM_TURNED: TileSpec = { kind: 'gem', colourway: 'plum', turn: 1 };
+const TILE_GREEN_TURNED: TileSpec = { kind: 'gem', colourway: 'green', turn: 1 };
 
 /** Frame 12: a 40pt tile, r6. */
 function RowIcon({ spec }: { spec: TileSpec }) {
@@ -103,11 +106,15 @@ type PaddockHubViewProps = {
   offersLoading?: boolean;
   charityLoading?: boolean;
   badges?: JourneyBadge[];
+  /** Wellbeing needs the backend tag filter, so the row shows only once the chip exists. */
+  showWellbeing?: boolean;
   onOpenBenefits: () => void;
   onOpenCharity: () => void;
+  onOpenInsideTrack: () => void;
+  onOpenWellbeing: () => void;
 };
 
-export function PaddockHubView({ offersCount, charitySummary, offersLoading, charityLoading, badges = [], onOpenBenefits, onOpenCharity }: PaddockHubViewProps) {
+export function PaddockHubView({ offersCount, charitySummary, offersLoading, charityLoading, badges = [], showWellbeing = false, onOpenBenefits, onOpenCharity, onOpenInsideTrack, onOpenWellbeing }: PaddockHubViewProps) {
   const contentPaddingBottom = useTabBarContentPadding(24);
   const contentPaddingTop = useScreenTopPadding();
   const { scrollY, onScroll } = useScrollHeader();
@@ -162,6 +169,26 @@ export function PaddockHubView({ offersCount, charitySummary, offersLoading, cha
                 onPress={onOpenCharity}
               />
             </EntranceItem>
+            <EntranceItem entering={entering(2)}>
+              <HubRow
+                title={translate('paddock.rows.insideTrack')}
+                subtitle={translate('paddock.hub.insideTrack')}
+                spec={TILE_PLUM_TURNED}
+                onPress={onOpenInsideTrack}
+              />
+            </EntranceItem>
+            {showWellbeing
+              ? (
+                  <EntranceItem entering={entering(3)}>
+                    <HubRow
+                      title={translate('paddock.rows.wellbeing')}
+                      subtitle={translate('paddock.hub.wellbeing')}
+                      spec={TILE_GREEN_TURNED}
+                      onPress={onOpenWellbeing}
+                    />
+                  </EntranceItem>
+                )
+              : null}
           </View>
         </View>
       </AnimatedScrollView>
@@ -179,6 +206,7 @@ export function PaddockScreen() {
   );
   const offers = useOffers(scope);
   const charity = useCharity(scope);
+  const chips = useFeedChips(scope);
   const membership = useMembership(user?.id);
   // No badge (and so no journey card) until the member is flagged a founding member.
   const badges: JourneyBadge[] = membership.data?.foundingMember ? ['founding-member'] : [];
@@ -190,8 +218,11 @@ export function PaddockScreen() {
       offersLoading={isFirstLoad(offers)}
       charityLoading={isFirstLoad(charity)}
       badges={badges}
+      showWellbeing={Boolean(chips.data?.chips?.some(chip => chip.kind === 'wellbeing'))}
       onOpenBenefits={() => router.push('/paddock/benefits')}
       onOpenCharity={() => router.push('/paddock/charity')}
+      onOpenInsideTrack={() => router.push('/inside-track')}
+      onOpenWellbeing={() => router.push('/paddock/wellbeing')}
     />
   );
 }

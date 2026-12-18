@@ -25,6 +25,10 @@ describe('chipToFilter', () => {
       .toEqual({ kind: 'story', category: 'charity' });
   });
 
+  it('maps the wellbeing chip to a category filter with no kind', () => {
+    expect(chipToFilter(chip({ id: 'wellbeing', kind: 'wellbeing' }))).toEqual({ category: 'wellbeing' });
+  });
+
   it('maps the polls chip to a poll kind filter', () => {
     expect(chipToFilter(chip({ id: 'polls', kind: 'polls' }))).toEqual({ kind: 'poll' });
   });
@@ -54,6 +58,11 @@ describe('filterKeyPart', () => {
 
   it('formats a story kind filter with a category', () => {
     expect(filterKeyPart({ kind: 'story', category: 'charity' })).toBe('kind=story,cat=charity');
+  });
+
+  it('formats a wellbeing category without a kind, distinct from charity', () => {
+    expect(filterKeyPart({ category: 'wellbeing' })).toBe('cat=wellbeing');
+    expect(filterKeyPart({ category: 'wellbeing' })).not.toBe(filterKeyPart({ kind: 'story', category: 'charity' }));
   });
 
   it('formats a space ids filter preserving order', () => {

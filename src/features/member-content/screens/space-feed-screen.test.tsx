@@ -86,6 +86,12 @@ describe('spaceFeedView', () => {
     expect(screen.getByTestId(`space-feed-${_name}`)).toBeOnTheScreen();
   });
 
+  it('uses the copy overrides for a tag feed', () => {
+    render(<SpaceFeedView {...BASE_PROPS} items={[]} contentState="empty" kicker="WELLBEING" emptyTitle="No wellbeing posts yet" emptyBody="Soon." />);
+    expect(screen.getByText('WELLBEING')).toBeOnTheScreen();
+    expect(screen.getByText('No wellbeing posts yet')).toBeOnTheScreen();
+  });
+
   it('renders kind:poll items with the poll question and votes', () => {
     render(<SpaceFeedView {...BASE_PROPS} items={[ITEM, POLL_ITEM]} />);
 

@@ -377,6 +377,26 @@ describe('horseDetailScreen wellbeing', () => {
     expect(screen.getByTestId('horse-section-chips-wellbeing')).toBeOnTheScreen();
   });
 
+  it('shows a long retirement plan on its own and wraps it in full', () => {
+    const plan = 'She will be retrained for eventing and then rehomed with a family we know. '.repeat(4).trim();
+    withHorse(baseHorse({ wellbeing: { vetCheckStatus: null, vetCheckedAt: null, trainingLoad: null, retirementPlan: plan } }));
+    render(<HorseProfileScreen />);
+    expect(screen.getByTestId('wellbeing-section')).toBeOnTheScreen();
+    expect(screen.getByText('Retirement plan')).toBeOnTheScreen();
+    const text = screen.getByText(plan);
+    expect(text.props.numberOfLines).toBeUndefined();
+  });
+
+  it('hides the section for a blank or missing retirement plan (old backend)', () => {
+    withHorse(baseHorse({ wellbeing: { vetCheckStatus: null, vetCheckedAt: null, trainingLoad: null, retirementPlan: '   ' } }));
+    const { unmount } = render(<HorseProfileScreen />);
+    expect(screen.queryByTestId('wellbeing-section')).toBeNull();
+    unmount();
+    withHorse(baseHorse({ wellbeing: { vetCheckStatus: null, vetCheckedAt: null, trainingLoad: null } }));
+    render(<HorseProfileScreen />);
+    expect(screen.queryByTestId('wellbeing-section')).toBeNull();
+  });
+
   it('keeps today\'s behaviour when wellbeing is null', () => {
     withHorse(baseHorse({ wellbeing: null }));
     render(<HorseProfileScreen />);

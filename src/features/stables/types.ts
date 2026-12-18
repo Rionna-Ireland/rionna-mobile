@@ -165,6 +165,8 @@ export type HorseWellbeing = {
   vetCheckStatus: VetCheckStatus | null;
   vetCheckedAt: string | null;
   trainingLoad: TrainingLoad | null;
+  /** Up to 300 characters. Absent on older backends. */
+  retirementPlan?: string | null;
 };
 
 export type HorseSex = 'FILLY' | 'COLT' | 'MARE' | 'GELDING' | 'STALLION';

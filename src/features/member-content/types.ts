@@ -128,7 +128,7 @@ export type PostCommentsPage = {
   canPin?: boolean;
 };
 
-export type FeedChipKind = 'all' | 'horses' | 'news' | 'charity' | 'polls' | 'space';
+export type FeedChipKind = 'all' | 'horses' | 'news' | 'charity' | 'wellbeing' | 'polls' | 'space';
 
 export type FeedChip = {
   id: string;
@@ -144,7 +144,7 @@ export type FeedChipsResult = {
 
 export type FeedFilter = {
   kind?: 'poll' | 'story';
-  category?: 'charity';
+  category?: 'charity' | 'wellbeing';
   spaceIds?: string[];
 };
 

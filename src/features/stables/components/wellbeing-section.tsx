@@ -14,6 +14,8 @@ import { translate } from '@/lib/i18n';
 type WellbeingSectionProps = {
   /** Structured vet check / training load rows, shown above the updates. */
   rows?: WellbeingRow[];
+  /** Free text (up to 300 characters); wraps in full. */
+  retirementPlan?: string | null;
   updates: HorseUpdate[];
   onOpenUpdate: (update: HorseUpdate) => void;
 };
@@ -24,8 +26,8 @@ type WellbeingSectionProps = {
  * update. The structured "Vet check" / "Training load" rows sit above them
  * (S13-10). Hidden by the caller when there is nothing to show.
  */
-export function WellbeingSection({ rows = [], updates, onOpenUpdate }: WellbeingSectionProps) {
-  if (updates.length === 0 && rows.length === 0)
+export function WellbeingSection({ rows = [], retirementPlan = null, updates, onOpenUpdate }: WellbeingSectionProps) {
+  if (updates.length === 0 && rows.length === 0 && !retirementPlan)
     return null;
   return (
     <Card testID="wellbeing-section" variant="sage" className="gap-2 border border-outline-variant">
@@ -64,6 +66,14 @@ export function WellbeingSection({ rows = [], updates, onOpenUpdate }: Wellbeing
           </MotionPressable>
         ))}
       </View>
+      {retirementPlan
+        ? (
+            <View testID="wellbeing-retirement-plan" className="gap-1 pt-2">
+              <MonoLabel className="text-forest">{translate('stables.detail.wellbeing.retirementPlan')}</MonoLabel>
+              <Text variant="body">{retirementPlan}</Text>
+            </View>
+          )
+        : null}
     </Card>
   );
 }

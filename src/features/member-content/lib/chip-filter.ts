@@ -11,6 +11,9 @@ export function chipToFilter(chip: FeedChip): FeedFilter | undefined {
       return { kind: 'story' };
     case 'charity':
       return { kind: 'story', category: 'charity' };
+    case 'wellbeing':
+      // Alone, with no kind: the backend returns only posts tagged Wellbeing.
+      return { category: 'wellbeing' };
     case 'polls':
       return { kind: 'poll' };
     default:

@@ -126,6 +126,13 @@ describe('homeScreen', () => {
     expect(mockPush).toHaveBeenCalledWith('/news/ashfield');
   });
 
+  it('says "our charity partners" on Home when several charities are current', () => {
+    mockData.charity = { ok: true, charity: { charityName: 'A', totalCents: 2_450_000, charities: [{ name: 'A', url: null }, { name: 'B', url: null }] } };
+    render(<HomeScreen />);
+    expect(screen.getByText('raised for our charity partners')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Charity snapshot, €24,500 raised for our charity partners')).toBeOnTheScreen();
+  });
+
   it('renders followed horses, charity and the next event', () => {
     mockData.followed = [{ id: 'h1', name: 'Ashfield Rose', photos: [] }];
     mockData.charity = { ok: true, charity: { charityName: 'Womens Health', totalCents: 2_450_000 } };
