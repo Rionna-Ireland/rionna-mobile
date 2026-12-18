@@ -13,6 +13,7 @@ import colors from '@/components/ui/colors';
 import { WalletV2 } from '@/components/ui/icons/v2';
 import { useVisibleOnce } from '@/features/home/lib/use-visible-once';
 import { CharityTotalText } from '@/features/paddock/components/charity-total-text';
+import { charityPartnerName } from '@/features/paddock/lib/current-charities';
 import { formatEuro } from '@/features/paddock/lib/format-euro';
 import { useCharityCounter } from '@/features/paddock/lib/use-charity-counter';
 import { translate } from '@/lib/i18n';
@@ -64,7 +65,7 @@ function HomeCharityCard({ charity, scrollY }: { charity: Charity; scrollY: Shar
         variant="plum"
         testID="home-charity"
         onPress={open}
-        accessibilityLabel={translate('home.charityA11y', { amount: formatEuro(charity.totalCents), name: charity.charityName })}
+        accessibilityLabel={translate('home.charityA11y', { amount: formatEuro(charity.totalCents), name: charityPartnerName(charity) })}
         className="min-h-[204px] justify-between"
         patternOverlay={counter.waveArmed ? <PatternWave spec={PLUM_LIT} clock={counter.wave} borderRadius={8} testID="home-charity-wave" /> : null}
       >
@@ -80,7 +81,7 @@ function HomeCharityCard({ charity, scrollY }: { charity: Charity; scrollY: Shar
           />
         </View>
         <View className="flex-row items-end justify-between gap-4">
-          <Text variant="body-sm" className="flex-1 text-white">{translate('home.raisedFor', { name: charity.charityName })}</Text>
+          <Text variant="body-sm" className="flex-1 text-white">{translate('home.raisedFor', { name: charityPartnerName(charity) })}</Text>
           {/* Visual affordance; the card is the one accessible element (A-004 pattern). */}
           <IconButton
             variant="square-accent"

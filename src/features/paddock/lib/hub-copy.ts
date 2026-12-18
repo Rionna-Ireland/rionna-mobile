@@ -1,3 +1,6 @@
+import type { Charity } from '@/features/paddock/types';
+
+import { hasSeveralCharities } from '@/features/paddock/lib/current-charities';
 import { formatEuro } from '@/features/paddock/lib/format-euro';
 import { translate } from '@/lib/i18n';
 
@@ -9,9 +12,12 @@ export function offersSubtitle(count: number | null): string {
 }
 
 /** "€X raised to date." plus the vote clause only when a poll is linked. */
-export function charitySubtitle(charity: { totalCents: number; pollId: string | null } | null | undefined): string {
+export function charitySubtitle(charity: Pick<Charity, 'totalCents' | 'pollId'> & Pick<Partial<Charity>, 'charities'> | null | undefined): string {
   if (!charity)
     return translate('paddock.hub.charityFallback');
-  const raised = translate('paddock.hub.raised', { amount: formatEuro(charity.totalCents) });
+  const amount = formatEuro(charity.totalCents);
+  const raised = hasSeveralCharities(charity)
+    ? translate('paddock.hub.raisedPartners', { amount })
+    : translate('paddock.hub.raised', { amount });
   return charity.pollId ? translate('paddock.hub.raisedVote', { raised }) : raised;
 }
