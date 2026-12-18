@@ -1,4 +1,4 @@
-import { isNewItem, pickInsideTrackTeaser, slotsRemaining } from './card-helpers';
+import { isNewItem, pickInsideTrackItems, slotsRemaining } from './card-helpers';
 
 const now = new Date(2026, 9, 2, 9, 0);
 const DAY = 24 * 60 * 60 * 1000;
@@ -15,16 +15,30 @@ describe('isNewItem', () => {
   });
 });
 
-describe('pickInsideTrackTeaser', () => {
+describe('pickInsideTrackItems', () => {
   const item = (id: string) => ({ id }) as never;
+  const data = (latest: string[], pinned: string[]) => ({ ok: true, configured: true, latest: latest.map(item), pinned: pinned.map(item) });
+  const ids = (d: ReturnType<typeof data> | undefined) => pickInsideTrackItems(d).map(x => x.id);
 
-  it('prefers the latest piece, then pinned', () => {
-    expect(pickInsideTrackTeaser({ ok: true, configured: true, latest: [item('a')], pinned: [item('b')] })).toEqual({ id: 'a' });
-    expect(pickInsideTrackTeaser({ ok: true, configured: true, latest: [], pinned: [item('b')] })).toEqual({ id: 'b' });
-    expect(pickInsideTrackTeaser(undefined)).toBeUndefined();
+  it('is empty without data or articles', () => {
+    expect(ids(undefined)).toEqual([]);
+    expect(ids(data([], []))).toEqual([]);
+  });
+
+  it('starts with the same article the single teaser used', () => {
+    expect(ids(data(['a'], ['b']))[0]).toBe('a');
+    expect(ids(data([], ['b']))[0]).toBe('b');
+  });
+
+  it('tops up latest from pinned, de-duplicated by id', () => {
+    expect(ids(data(['a', 'b'], ['b', 'c']))).toEqual(['a', 'b', 'c']);
+  });
+
+  it('caps at 5', () => {
+    expect(ids(data(['a', 'b', 'c', 'd', 'e', 'f'], ['g']))).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(ids(data(['a', 'b', 'c'], ['d', 'e', 'f']))).toEqual(['a', 'b', 'c', 'd', 'e']);
   });
 });
-
 describe('slotsRemaining', () => {
   const rsvp = { going: false, status: null, disabled: false, full: false };
 

@@ -9,9 +9,9 @@ export function cardPhotoUri(url: string): string {
   return `${url}?width=400&quality=80`;
 }
 
-/** Home "My horses" avatar (41pt circle). */
-export function avatarPhotoUri(url: string): string {
-  return `${url}?width=120&quality=80`;
+/** Home "My horses" portrait (112×140). */
+export function portraitPhotoUri(url: string): string {
+  return `${url}?width=400&quality=80`;
 }
 
 /** Horse detail hero (full width). */

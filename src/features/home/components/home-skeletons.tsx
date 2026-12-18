@@ -2,6 +2,9 @@ import * as React from 'react';
 import { View } from 'react-native';
 
 import { Card, Skeleton, SkeletonGroup, SkeletonText, SkeletonTone } from '@/components/ui';
+import { HERO_HEIGHT } from '@/features/home/components/hero-carousel';
+import { INSIDE_TRACK_HEIGHT, SEE_ALL_HEIGHT } from '@/features/home/components/inside-track-card';
+import { PORTRAIT } from '@/features/home/components/my-horses-card';
 import { SkeletonSwap, useSkeletonShown } from '@/lib/motion';
 
 /**
@@ -9,12 +12,12 @@ import { SkeletonSwap, useSkeletonShown } from '@/lib/motion';
  * padding, fixed heights, text line boxes) so the crossfade moves nothing.
  */
 
-/** Hero carousel: the 239pt navy slide. */
+/** Hero carousel: the navy slide. */
 export function HeroSkeleton({ width }: { width: number }) {
   return (
     <SkeletonTone value="dark">
       <SkeletonGroup testID="home-hero-skeleton">
-        <Card variant="navy" className="justify-between" style={{ width, height: 239 }}>
+        <Card variant="navy" className="justify-between" style={{ width, height: HERO_HEIGHT }}>
           <SkeletonText variant="display-md" lines={2} width="85%" />
           <View className="gap-4">
             <View className="gap-1 pr-10">
@@ -29,14 +32,19 @@ export function HeroSkeleton({ width }: { width: number }) {
   );
 }
 
-/** My horses: label + a row of 41pt avatars. */
+/** My horses: label + a row of portraits with names. */
 export function MyHorsesSkeleton() {
   return (
     <SkeletonGroup testID="home-my-horses-skeleton">
       <Card className="gap-2.5">
         <SkeletonText variant="label-sm" width={72} />
-        <View className="flex-row" style={{ gap: 9 }}>
-          {[0, 1, 2, 3, 4].map(i => <Skeleton key={i} width={41} height={41} radius={20.5} />)}
+        <View className="flex-row overflow-hidden" style={{ gap: 10 }}>
+          {[0, 1, 2].map(i => (
+            <View key={i} style={{ gap: 6 }}>
+              <Skeleton {...PORTRAIT} />
+              <SkeletonText variant="body-sm" width={80} />
+            </View>
+          ))}
         </View>
       </Card>
     </SkeletonGroup>
@@ -48,13 +56,14 @@ export function InsideTrackSkeleton() {
   return (
     <SkeletonTone value="dark">
       <SkeletonGroup testID="home-inside-track-skeleton">
-        <Card variant="navy" className="justify-between" style={{ height: 183 }}>
+        <Card variant="navy" className="justify-between" style={{ height: INSIDE_TRACK_HEIGHT }}>
           <View className="gap-2.5 pr-20">
             <SkeletonText variant="label-sm" width={88} />
             <SkeletonText variant="display-md" lines={2} />
           </View>
           <Skeleton width={32} height={32} radius={16} />
         </Card>
+        <View style={{ height: SEE_ALL_HEIGHT }} />
       </SkeletonGroup>
     </SkeletonTone>
   );

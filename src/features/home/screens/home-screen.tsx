@@ -42,7 +42,7 @@ import { MyHorsesCard } from '@/features/home/components/my-horses-card';
 import { NotificationsBell } from '@/features/home/components/notifications-bell';
 import { UpcomingEventCard } from '@/features/home/components/upcoming-event-card';
 import { YardChipsRow } from '@/features/home/components/yard-chips-row';
-import { pickInsideTrackTeaser } from '@/features/home/lib/card-helpers';
+import { pickInsideTrackItems } from '@/features/home/lib/card-helpers';
 import { greeting } from '@/features/home/lib/greeting';
 import { buildHeroSlides } from '@/features/home/lib/hero-slides';
 import { useHomeQueries } from '@/features/home/lib/use-home-queries';
@@ -94,8 +94,9 @@ function useHomeModel(q: HomeQueries, now: Date) {
       nextRun,
       news: q.news.data,
       results: q.results.data,
+      horses: followed,
     }, now),
-    [nextRun, q.news.data, q.results.data, now],
+    [nextRun, q.news.data, q.results.data, followed, now],
   );
 
   return { chips, slides };
@@ -149,7 +150,7 @@ function HomeBlocks({ q, slides, now, heroWidth, scrollY }: HomeBlocksProps) {
   return (
     <>
       <SkeletonSwap loading={heroLoading} skeleton={<HeroSkeleton width={heroWidth} />}>
-        {slides.length > 0 ? <HeroCarousel slides={slides} width={heroWidth} /> : null}
+        {slides.length > 0 ? <HeroCarousel slides={slides} width={heroWidth} scrollY={scrollY} /> : null}
       </SkeletonSwap>
       {unavailable
         ? (
@@ -169,10 +170,10 @@ function HomeBlocks({ q, slides, now, heroWidth, scrollY }: HomeBlocksProps) {
       <HomeBlock
         loading={isFirstLoad(q.insideTrack)}
         skeleton={<InsideTrackSkeleton />}
-        visible={Boolean(pickInsideTrackTeaser(q.insideTrack.data))}
+        visible={pickInsideTrackItems(q.insideTrack.data).length > 0}
         entranceIndex={1}
       >
-        {i => <InsideTrackCard data={q.insideTrack.data} now={now} entranceIndex={i} />}
+        {i => <InsideTrackCard data={q.insideTrack.data} now={now} width={heroWidth} entranceIndex={i} />}
       </HomeBlock>
       <HomeBlock loading={isFirstLoad(q.charity)} skeleton={<CharitySkeleton />} visible={Boolean(q.charity.data?.charity)} entranceIndex={2}>
         {i => <CharityCard data={q.charity.data} entranceIndex={i} scrollY={scrollY} />}

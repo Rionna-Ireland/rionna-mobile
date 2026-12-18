@@ -47,6 +47,8 @@ export type CardProps = ViewProps & {
   variant?: CardVariant;
   /** `photo` only: the image. */
   image?: ImageSource | string | null;
+  /** `photo` only: called when the image fails to load (it then shows the pattern). */
+  onImageError?: () => void;
   /** `photo` only: pattern colourway if the image is missing/fails (default cream). */
   fallbackColourway?: FallbackColourway;
   /** `plum`/`forest`: override the pattern tile. `sage`: opt-in faint pattern. */
@@ -67,7 +69,7 @@ export type CardProps = ViewProps & {
   onPress?: () => void;
 };
 
-function CardBackdrop({ variant, image, fallbackColourway, pattern }: Pick<CardProps, 'variant' | 'image' | 'fallbackColourway' | 'pattern'>) {
+function CardBackdrop({ variant, image, fallbackColourway, pattern, onImageError }: Pick<CardProps, 'variant' | 'image' | 'fallbackColourway' | 'pattern' | 'onImageError'>) {
   if (variant === 'plum') {
     return (
       <>
@@ -104,6 +106,7 @@ function CardBackdrop({ variant, image, fallbackColourway, pattern }: Pick<CardP
           contentFit="cover"
           style={StyleSheet.absoluteFill}
           fallback={{ colourway: fallbackColourway ?? 'cream' }}
+          onError={onImageError}
           accessibilityIgnoresInvertColors
         />
         <Gradient variant="photo-scrim" pointerEvents="none" style={StyleSheet.absoluteFill} />
@@ -117,6 +120,7 @@ export function Card({
   variant = 'white',
   image,
   fallbackColourway,
+  onImageError,
   pattern,
   patternOverlay,
   noPadding = false,
@@ -128,7 +132,7 @@ export function Card({
   const cardClass = twMerge('overflow-hidden rounded-lg', BG[variant], !noPadding && 'p-4', className);
   const content = (
     <>
-      <CardBackdrop variant={variant} image={image} fallbackColourway={fallbackColourway} pattern={pattern} />
+      <CardBackdrop variant={variant} image={image} fallbackColourway={fallbackColourway} pattern={pattern} onImageError={onImageError} />
       {patternOverlay}
       {children}
     </>
