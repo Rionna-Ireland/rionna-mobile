@@ -70,6 +70,14 @@ describe('buildHeroSlides', () => {
     expect(slide.title).toBe('Ashfield Rose runs at Leopardstown');
   });
 
+  it('says what happened when a runner did not finish', () => {
+    const ranAt = new Date(now.getTime() - DAY);
+    const title = (outcomeCode?: string) =>
+      buildHeroSlides({ nextRun: null, news: [], results: [result(ranAt, { finishingPosition: null, outcomeCode })] }, now)[0].title;
+    expect(title('UR')).toBe('Mountain Thyme unseated rider at Naas');
+    expect(title()).toBe('Mountain Thyme ran at Naas');
+  });
+
   it('says "runs at" for a declared horse on race day', () => {
     const today = run();
     today.race.postTime = new Date(2026, 9, 2, 15, 5).toISOString();

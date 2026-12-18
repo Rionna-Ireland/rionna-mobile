@@ -133,6 +133,13 @@ describe('entries', () => {
     expect(formatResultLine(full)).toBe('Naas, 6f mdn — 3rd of 11');
     expect(formatResultMeta(full)).toBe('21 June');
   });
+
+  it('says why a run has no position, and stays neutral when the reason is unknown', () => {
+    const run = { ...ran2, finishingPosition: null, fieldSize: 16 };
+    expect(formatResultLine({ ...run, outcomeCode: 'PU' })).toBe('Naas, 6f mdn — pulled up');
+    expect(formatResultLine({ ...run, outcomeCode: 'XYZ' })).toBe('Naas, 6f mdn');
+    expect(formatResultLine(run)).toBe('Naas, 6f mdn');
+  });
 });
 
 describe('profile facts (S13-10 field presence)', () => {

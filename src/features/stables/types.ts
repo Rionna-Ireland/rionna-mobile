@@ -70,6 +70,8 @@ export type Entry = {
   draw: number | null;
   weightLbs: number | null;
   finishingPosition: number | null;
+  // Result code when there is no position ("PU", "UR"). Absent on older payloads.
+  outcomeCode?: string | null;
   beatenLengths: string | null;
   ratingAchieved: number | null;
   timeformComment: string | null;

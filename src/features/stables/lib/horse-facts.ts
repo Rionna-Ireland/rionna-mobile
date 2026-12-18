@@ -1,6 +1,7 @@
 import type { Entry, Horse, HorseSex, HorseUpdate, HorseWellbeing, Race } from '@/features/stables/types';
 
 import { relativeTime } from '@/features/pulse/components/relative-time';
+import { raceOutcomeText } from '@/features/stables/lib/race-outcome';
 import { tx } from '@/features/stables/lib/tx';
 import { translate } from '@/lib/i18n';
 
@@ -144,8 +145,10 @@ export function formatUpdateStamp(iso: string, now: Date = new Date()): string {
 /** "Naas, 6f mdn — 3rd of 11" (field size from S13-10 when present). */
 export function formatResultLine(entry: Entry): string {
   const descriptor = formatRaceDescriptor(entry.race);
-  if (entry.finishingPosition == null)
-    return descriptor;
+  if (entry.finishingPosition == null) {
+    const outcome = raceOutcomeText(entry.outcomeCode)?.replace(/^was /, '');
+    return outcome ? `${descriptor} — ${outcome}` : descriptor;
+  }
   const field = entry.fieldSize ? ` of ${entry.fieldSize}` : '';
   return `${descriptor} — ${ordinal(entry.finishingPosition)}${field}`;
 }
