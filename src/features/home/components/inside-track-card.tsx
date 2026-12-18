@@ -7,7 +7,7 @@ import Animated from 'react-native-reanimated';
 
 import { Card, Dots, IconButton, MonoLabel, MotionPressable, Tag, Text } from '@/components/ui';
 import colors from '@/components/ui/colors';
-import { PlayV2 } from '@/components/ui/icons/v2';
+import { CaretRightV2, PlayV2 } from '@/components/ui/icons/v2';
 import { isNewItem, pickInsideTrackItems } from '@/features/home/lib/card-helpers';
 import { usePagedCarousel } from '@/features/home/lib/use-paged-carousel';
 import { translate } from '@/lib/i18n';
@@ -60,8 +60,9 @@ function Slide({ item, index, width, now }: SlideProps) {
         <Text variant="display-md" className="text-white" numberOfLines={2}>{item.title}</Text>
       </View>
       <View className="flex-row items-end justify-between">
-        <IconButton variant="circle" accessibilityLabel={translate('home.insideTrack.play')} onPress={open} testID={`home-inside-track-play-${index}`}>
-          <PlayV2 size={12} color={colors.ink} />
+        <IconButton variant="circle" accessibilityLabel={translate(watchLabel ? 'home.insideTrack.play' : 'home.insideTrack.read')} onPress={open} testID={`home-inside-track-play-${index}`}>
+          {/* Only a video duration tells us it's a video; anything else is a read. */}
+          {watchLabel ? <PlayV2 size={12} color={colors.ink} /> : <CaretRightV2 size={14} color={colors.ink} />}
         </IconButton>
         <View className="flex-row gap-1.5">
           {watchLabel ? <Tag variant="ice-outline" label={watchLabel} testID={`home-inside-track-duration-${index}`} /> : null}

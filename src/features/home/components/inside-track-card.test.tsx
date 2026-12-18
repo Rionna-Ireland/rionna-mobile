@@ -119,3 +119,9 @@ describe('insideTrackCard images', () => {
     expect(sources[0]).not.toEqual({ uri: 'https://x.test/a.jpg' });
   });
 });
+
+it('offers Play only on videos and Read on written articles', () => {
+  renderCard(data([item('a', { videoDurationSeconds: 200 }), item('b')]));
+  expect(screen.getByTestId('home-inside-track-play-0')).toHaveProp('accessibilityLabel', 'Play');
+  expect(screen.getByTestId('home-inside-track-play-1')).toHaveProp('accessibilityLabel', 'Read');
+});

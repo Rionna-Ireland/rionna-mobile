@@ -94,8 +94,9 @@ function useHomeModel(q: HomeQueries, now: Date) {
       nextRun,
       news: q.news.data,
       results: q.results.data,
+      horses: followed,
     }, now),
-    [nextRun, q.news.data, q.results.data, now],
+    [nextRun, q.news.data, q.results.data, followed, now],
   );
 
   return { chips, slides };
@@ -149,7 +150,7 @@ function HomeBlocks({ q, slides, now, heroWidth, scrollY }: HomeBlocksProps) {
   return (
     <>
       <SkeletonSwap loading={heroLoading} skeleton={<HeroSkeleton width={heroWidth} />}>
-        {slides.length > 0 ? <HeroCarousel slides={slides} width={heroWidth} /> : null}
+        {slides.length > 0 ? <HeroCarousel slides={slides} width={heroWidth} scrollY={scrollY} /> : null}
       </SkeletonSwap>
       {unavailable
         ? (

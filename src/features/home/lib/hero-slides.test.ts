@@ -1,7 +1,7 @@
 import type { HeroResultInput, HeroRunInput } from './hero-slides';
 import type { NewsItem } from '@/features/pulse/api/use-latest-news';
 
-import { buildHeroSlides, formatDayDate, formatDayTime, ordinal } from './hero-slides';
+import { buildHeroSlides, countdownLabel, formatDayDate, formatDayTime, ordinal } from './hero-slides';
 
 const now = new Date(2026, 9, 2, 9, 0);
 const DAY = 24 * 60 * 60 * 1000;
@@ -70,14 +70,21 @@ describe('buildHeroSlides', () => {
     expect(slide.title).toBe('Ashfield Rose runs at Leopardstown');
   });
 
-  it('builds news slides from the subtitle and ignores the image', () => {
+  it('says "runs at" for a declared horse on race day', () => {
+    const today = run();
+    today.race.postTime = new Date(2026, 9, 2, 15, 5).toISOString();
+    const [slide] = buildHeroSlides({ nextRun: today, news: [], results: [] }, now);
+    expect(slide.title).toBe('Ashfield Rose runs at Leopardstown');
+  });
+
+  it('builds news slides from the subtitle and the featured image', () => {
     const [slide] = buildHeroSlides({ nextRun: null, news: [news('a')], results: [] }, now);
     expect(slide).toMatchObject({
       title: 'News a',
       excerpt: 'Subtitle a',
       cta: { label: 'Read the update', kind: 'route', href: '/news/slug-a' },
     });
-    expect(JSON.stringify(slide)).not.toContain('img.jpg');
+    expect(slide.imageUrl).toBe('https://example.com/img.jpg');
   });
 
   it('includes a result only within 7 days', () => {
@@ -92,6 +99,18 @@ describe('buildHeroSlides', () => {
     const withReplay = { ...result(new Date(now.getTime() - DAY)), replayUrl: 'https://replay' };
     const [slide] = buildHeroSlides({ nextRun: null, news: [], results: [withReplay] }, now);
     expect(slide.cta).toEqual({ label: 'See the result', kind: 'route', href: '/stables/h2' });
+  });
+
+  it('gives runs and results the horse photo, or none', () => {
+    const photos = [{ url: 'https://x/h.jpg' }];
+    const slides = buildHeroSlides({
+      nextRun: run({ horse: { id: 'h1', name: 'Ashfield Rose', photos } }),
+      news: [],
+      results: [result(new Date(now.getTime() - DAY))],
+      horses: [{ id: 'h2', photos }],
+    }, now);
+    expect(slides.map(s => s.imageUrl)).toEqual(['https://x/h.jpg?width=1000&quality=80', 'https://x/h.jpg?width=1000&quality=80']);
+    expect(buildHeroSlides({ nextRun: run(), news: [], results: [] }, now)[0].imageUrl).toBeNull();
   });
 
   it('caps at 5 slides', () => {
@@ -109,6 +128,20 @@ describe('buildHeroSlides', () => {
 
   it('is empty with no data', () => {
     expect(buildHeroSlides({ nextRun: null, news: undefined, results: undefined }, now)).toEqual([]);
+  });
+});
+
+describe('countdownLabel', () => {
+  const at = (h: number, m: number, day = 2) => new Date(2026, 9, day, h, m).toISOString();
+  it('counts down only on race day, before the off', () => {
+    expect(countdownLabel(at(11, 14), now)).toBe('2h 14m');
+    expect(countdownLabel(at(10, 0), now)).toBe('1h 0m');
+    expect(countdownLabel(at(9, 14), now)).toBe('14m');
+    expect(countdownLabel(at(9, 0), now)).toBeNull();
+    expect(countdownLabel(at(8, 0), now)).toBeNull();
+    expect(countdownLabel(at(11, 0, 3), now)).toBeNull();
+    expect(countdownLabel(undefined, now)).toBeNull();
+    expect(countdownLabel('nope', now)).toBeNull();
   });
 });
 
