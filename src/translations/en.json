@@ -112,6 +112,8 @@
       "emptySpaceTitle": "Nothing in {{name}} yet",
       "emptyStoriesTitle": "No stories yet",
       "emptyTitle": "Nothing new yet",
+      "emptyWellbeingBody": "Posts about the welfare of our fillies will appear here.",
+      "emptyWellbeingTitle": "No wellbeing posts yet",
       "unavailableTitle": "Feed unavailable"
     },
     "insideTrack": {
@@ -355,7 +357,7 @@
   "paddock": {
     "benefits": {
       "codeCopied": "Code copied",
-      "copyUnavailable": "Copy unavailable — long-press the code to select it",
+      "copyUnavailable": "Copy unavailable. Long-press the code to select it",
       "emptyBody": "Partner offers will appear here as the club adds them.",
       "emptyTitle": "New partners are on the way",
       "kicker": "BENEFITS",
@@ -366,6 +368,7 @@
       "current": "Current charities",
       "emptyBody": "The club will announce its charity partner here.",
       "kicker": "CHARITY",
+      "partnersName": "our charity partners",
       "totalKicker": "Raised together, to date",
       "unavailableTitle": "Charity impact unavailable"
     },
@@ -374,10 +377,13 @@
     "hub": {
       "benefitsFallback": "Restaurants, hotels, lifestyle partners",
       "charityFallback": "Total donated, voting and impact stories",
+      "insideTrack": "Short explainers on form, training and race days",
       "manyOffers": "{{count}} offers",
       "oneOffer": "1 offer",
       "raised": "{{amount}} raised to date",
-      "raisedVote": "{{raised}}. Vote on what’s next"
+      "raisedPartners": "{{amount}} raised for our charity partners",
+      "raisedVote": "{{raised}}. Vote on what’s next",
+      "wellbeing": "Welfare updates on our fillies"
     },
     "journey": {
       "founding": "Founding Member",
@@ -389,7 +395,9 @@
     },
     "rows": {
       "benefits": "Membership Benefits",
-      "charity": "Charity Snapshot"
+      "charity": "Charity Snapshot",
+      "insideTrack": "Racing explained",
+      "wellbeing": "Wellbeing"
     },
     "story": {
       "kicker": "Impact story",
@@ -404,6 +412,10 @@
       "many": "{{count}} votes",
       "one": "1 vote",
       "saving": "Saving your vote…"
+    },
+    "wellbeing": {
+      "kicker": "WELLBEING",
+      "title": "Wellbeing"
     }
   },
   "polls": {
@@ -564,6 +576,7 @@
           "light": "light",
           "resting": "resting"
         },
+        "retirementPlan": "Retirement plan",
         "trainingLoad": "Training load — {{load}}",
         "vetCheck": "Vet check — {{status}}",
         "vetStatus": {

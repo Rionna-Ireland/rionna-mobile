@@ -45,6 +45,7 @@ import {
   getNextEntry,
   getPedigreeRows,
   getResults,
+  getRetirementPlan,
   getStoryText,
   getWellbeingRows,
   getWellbeingUpdates,
@@ -124,6 +125,7 @@ type SectionsProps = {
   updates: HorseUpdate[];
   wellbeing: HorseUpdate[];
   wellbeingRows: WellbeingRow[];
+  retirementPlan: string | null;
   onSectionLayout: (key: HorseSectionKey) => (event: LayoutChangeEvent) => void;
   onUpdateLayout: (id: string, y: number) => void;
   onOpenUpdate: (update: HorseUpdate) => void;
@@ -149,7 +151,7 @@ function HorseSections(props: SectionsProps) {
       {visible.includes('story') ? section('story', <StorySection story={props.story} pedigree={props.pedigree} />) : null}
       {visible.includes('racing') ? section('racing', <RacingSection nextEntry={props.nextEntry} results={props.results} />) : null}
       {visible.includes('updates') ? section('updates', <HorseUpdatesTimeline updates={props.updates} onItemLayout={props.onUpdateLayout} />) : null}
-      {visible.includes('wellbeing') ? section('wellbeing', <WellbeingSection rows={props.wellbeingRows} updates={props.wellbeing} onOpenUpdate={props.onOpenUpdate} />) : null}
+      {visible.includes('wellbeing') ? section('wellbeing', <WellbeingSection rows={props.wellbeingRows} retirementPlan={props.retirementPlan} updates={props.wellbeing} onOpenUpdate={props.onOpenUpdate} />) : null}
 
       {horse.circleSpaceId
         ? (
@@ -175,15 +177,16 @@ function useHorseDetailModel(horse: HorseDetail, updates: HorseUpdate[] | undefi
   const updateList = updates ?? [];
   const wellbeing = getWellbeingUpdates(updateList);
   const wellbeingRows = getWellbeingRows(horse.wellbeing);
+  const retirementPlan = getRetirementPlan(horse.wellbeing);
   const visible = getVisibleHorseSections({
     hasStory: Boolean(story),
     hasPedigree: pedigree.length > 0,
     hasNextEntry: Boolean(nextEntry),
     resultCount: results.length,
     updateCount: updateList.length,
-    wellbeingCount: wellbeing.length + wellbeingRows.length,
+    wellbeingCount: wellbeing.length + wellbeingRows.length + (retirementPlan ? 1 : 0),
   });
-  return { nextEntry, results, story, pedigree, updateList, wellbeing, wellbeingRows, visible };
+  return { nextEntry, results, story, pedigree, updateList, wellbeing, wellbeingRows, retirementPlan, visible };
 }
 
 /**
@@ -338,6 +341,7 @@ function HorseDetailBody({ horse, updates, pull, dest, hadSkeleton }: { horse: H
           updates={model.updateList}
           wellbeing={model.wellbeing}
           wellbeingRows={model.wellbeingRows}
+          retirementPlan={model.retirementPlan}
           onSectionLayout={sync.onSectionLayout}
           onUpdateLayout={actions.handleUpdateLayout}
           onOpenUpdate={actions.openUpdate}

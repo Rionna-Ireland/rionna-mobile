@@ -338,6 +338,12 @@ export function getWellbeingRows(wellbeing: HorseWellbeing | null | undefined): 
   return rows;
 }
 
+/** The trimmed retirement plan, or null when unset, blank or not a string (old backends). */
+export function getRetirementPlan(wellbeing: HorseWellbeing | null | undefined): string | null {
+  const plan = typeof wellbeing?.retirementPlan === 'string' ? wellbeing.retirementPlan.trim() : '';
+  return plan || null;
+}
+
 /** How many wellbeing updates the Wellbeing card lists. */
 export const WELLBEING_ROW_LIMIT = 3;
 
