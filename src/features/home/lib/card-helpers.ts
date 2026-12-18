@@ -14,8 +14,16 @@ export function isNewItem(createdAt: string | null, now: Date): boolean {
   return age >= 0 && age <= NEW_WINDOW_MS;
 }
 
-export function pickInsideTrackTeaser(data: InsideTrackResult | undefined): MemberFeedItem | undefined {
-  return data?.latest[0] ?? data?.pinned[0];
+export const INSIDE_TRACK_MAX = 5;
+
+/** Latest first, topped up from pinned (by id), capped at 5. The first item is the old single teaser. */
+export function pickInsideTrackItems(data: InsideTrackResult | undefined): MemberFeedItem[] {
+  if (!data)
+    return [];
+  const seen = new Set<string>();
+  return [...data.latest, ...data.pinned]
+    .filter(x => !seen.has(x.id) && seen.add(x.id))
+    .slice(0, INSIDE_TRACK_MAX);
 }
 
 /** "12/20 slots remaining", only when the event has an RSVP limit. */

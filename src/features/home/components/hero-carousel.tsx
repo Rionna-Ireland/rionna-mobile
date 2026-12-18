@@ -1,13 +1,13 @@
-import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import type { HeroSlide } from '@/features/home/lib/hero-slides';
 
 import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { View } from 'react-native';
-import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { Button, Card, Dots, Text } from '@/components/ui';
 import { splitHeadline } from '@/features/home/lib/split-headline';
+import { usePagedCarousel } from '@/features/home/lib/use-paged-carousel';
 
 /**
  * Figma "News" hero: 358×239 navy card. A floor, not a fixed height (A-021):
@@ -71,23 +71,11 @@ function Slide({ slide, width, index, minHeight, onHeight }: SlideProps) {
  * the scroll position on the UI thread (S14-02 §7); `index` is for a11y.
  */
 export function HeroCarousel({ slides, width }: { slides: HeroSlide[]; width: number }) {
-  const [index, setIndex] = React.useState(0);
   const [tallest, setTallest] = React.useState(HERO_HEIGHT);
   const onSlideHeight = React.useCallback((height: number) => {
     setTallest(prev => (height > prev ? height : prev));
   }, []);
-  const progress = useSharedValue(0);
-  const onScrollUI = useAnimatedScrollHandler((e) => {
-    progress.set(e.contentOffset.x / width);
-  });
-
-  const onScrollEnd = React.useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const next = Math.round(e.nativeEvent.contentOffset.x / width);
-      setIndex(Math.max(0, Math.min(slides.length - 1, next)));
-    },
-    [width, slides.length],
-  );
+  const { index, progress, onScroll, onMomentumScrollEnd } = usePagedCarousel(slides.length, width);
 
   if (slides.length === 0)
     return null;
@@ -98,8 +86,8 @@ export function HeroCarousel({ slides, width }: { slides: HeroSlide[]; width: nu
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onScroll={onScrollUI}
-        onMomentumScrollEnd={onScrollEnd}
+        onScroll={onScroll}
+        onMomentumScrollEnd={onMomentumScrollEnd}
         scrollEventThrottle={16}
         testID="home-hero-scroll"
       >

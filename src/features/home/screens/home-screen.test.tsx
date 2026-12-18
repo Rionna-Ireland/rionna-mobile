@@ -169,8 +169,8 @@ describe('homeScreen', () => {
       latest: [{ id: 'p1', spaceId: 's1', title: 'How a filly is named', createdAt: new Date().toISOString(), imageUrl: null }],
     };
     render(<HomeScreen />);
-    expect(screen.getByTestId('home-inside-track-new')).toBeOnTheScreen();
-    fireEvent.press(screen.getByTestId('home-inside-track'));
+    expect(screen.getByTestId('home-inside-track-new-0')).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId('home-inside-track-slide-0'));
     expect(mockPush).toHaveBeenCalledWith('/post/s1/p1');
   });
 });

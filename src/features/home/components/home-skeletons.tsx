@@ -2,6 +2,7 @@ import * as React from 'react';
 import { View } from 'react-native';
 
 import { Card, Skeleton, SkeletonGroup, SkeletonText, SkeletonTone } from '@/components/ui';
+import { INSIDE_TRACK_HEIGHT, SEE_ALL_HEIGHT } from '@/features/home/components/inside-track-card';
 import { SkeletonSwap, useSkeletonShown } from '@/lib/motion';
 
 /**
@@ -48,13 +49,14 @@ export function InsideTrackSkeleton() {
   return (
     <SkeletonTone value="dark">
       <SkeletonGroup testID="home-inside-track-skeleton">
-        <Card variant="navy" className="justify-between" style={{ height: 183 }}>
+        <Card variant="navy" className="justify-between" style={{ height: INSIDE_TRACK_HEIGHT }}>
           <View className="gap-2.5 pr-20">
             <SkeletonText variant="label-sm" width={88} />
             <SkeletonText variant="display-md" lines={2} />
           </View>
           <Skeleton width={32} height={32} radius={16} />
         </Card>
+        <View style={{ height: SEE_ALL_HEIGHT }} />
       </SkeletonGroup>
     </SkeletonTone>
   );
