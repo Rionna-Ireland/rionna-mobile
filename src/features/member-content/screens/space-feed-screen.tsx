@@ -29,6 +29,10 @@ import { EntranceItem, isFirstLoad, SkeletonSwap, useContentEntrance } from '@/l
 
 type SpaceFeedViewProps = {
   title: string;
+  /** Overrides for reuse by a tag feed (Wellbeing). */
+  kicker?: string;
+  emptyTitle?: string;
+  emptyBody?: string;
   items: MemberFeedItem[] | undefined;
   contentState: MemberContentState;
   isLoading: boolean;
@@ -50,6 +54,9 @@ function noOpOpenStory() {}
 
 export function SpaceFeedView({
   title,
+  kicker,
+  emptyTitle,
+  emptyBody,
   items,
   contentState,
   isLoading,
@@ -78,7 +85,7 @@ export function SpaceFeedView({
         scrollEventThrottle={16}
       >
         <ScreenHeader
-          kicker={translate('community.space.kicker')}
+          kicker={kicker ?? translate('community.space.kicker')}
           title={title}
           onBack={onBack}
           right={onNewPost
@@ -104,8 +111,8 @@ export function SpaceFeedView({
             ? (
                 <EmptyState
                   testID="space-feed-empty"
-                  title={translate('community.space.emptyTitle')}
-                  body={translate('community.space.emptyBody')}
+                  title={emptyTitle ?? translate('community.space.emptyTitle')}
+                  body={emptyBody ?? translate('community.space.emptyBody')}
                 />
               )
             : null}

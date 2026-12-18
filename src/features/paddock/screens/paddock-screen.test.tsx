@@ -4,7 +4,10 @@ import * as React from 'react';
 import { PaddockHubView, PaddockScreen } from '@/features/paddock/screens/paddock-screen';
 
 const mockMembership = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+const mockPush = jest.fn();
+const mockChips = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('@/features/member-content/api/use-feed-chips', () => ({ useFeedChips: () => mockChips() }));
 jest.mock('@/features/auth/use-auth-store', () => ({
   useAuthStore: { use: { user: () => ({ id: 'member-1' }) } },
 }));
@@ -25,6 +28,8 @@ function renderHub(overrides: Partial<React.ComponentProps<typeof PaddockHubView
     charitySummary: '\u20AC24,500 raised to date. Vote on what\u2019s next',
     onOpenBenefits: jest.fn(),
     onOpenCharity: jest.fn(),
+    onOpenInsideTrack: jest.fn(),
+    onOpenWellbeing: jest.fn(),
     ...overrides,
   };
   render(<PaddockHubView {...props} />);
@@ -41,6 +46,19 @@ describe('paddockHubView', () => {
     fireEvent.press(screen.getByTestId('paddock-row-Charity Snapshot'));
     expect(onOpenBenefits).toHaveBeenCalledTimes(1);
     expect(onOpenCharity).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens Racing explained, and shows Wellbeing only when enabled', () => {
+    const { onOpenInsideTrack } = renderHub();
+    fireEvent.press(screen.getByTestId('paddock-row-Racing explained'));
+    expect(onOpenInsideTrack).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('paddock-row-Wellbeing')).not.toBeOnTheScreen();
+  });
+
+  it('opens Wellbeing when the backend supports it', () => {
+    const { onOpenWellbeing } = renderHub({ showWellbeing: true });
+    fireEvent.press(screen.getByTestId('paddock-row-Wellbeing'));
+    expect(onOpenWellbeing).toHaveBeenCalledTimes(1);
   });
 
   it('does not render a Merchandise row', () => {
@@ -78,7 +96,26 @@ describe('paddockHubView', () => {
   });
 });
 
+describe('paddockScreen routes', () => {
+  beforeEach(() => mockMembership.mockReturnValue({ data: undefined }));
+
+  it('opens Inside Track, and Wellbeing only when the feed chips include it', () => {
+    mockChips.mockReturnValue({ data: { ok: true, chips: [{ id: 'all', label: 'All', kind: 'all', spaceIds: [] }] } });
+    const { rerender } = render(<PaddockScreen />);
+    fireEvent.press(screen.getByTestId('paddock-row-Racing explained'));
+    expect(mockPush).toHaveBeenCalledWith('/inside-track');
+    expect(screen.queryByTestId('paddock-row-Wellbeing')).not.toBeOnTheScreen();
+
+    mockChips.mockReturnValue({ data: { ok: true, chips: [{ id: 'wellbeing', label: 'Wellbeing', kind: 'wellbeing', spaceIds: [] }] } });
+    rerender(<PaddockScreen />);
+    fireEvent.press(screen.getByTestId('paddock-row-Wellbeing'));
+    expect(mockPush).toHaveBeenCalledWith('/paddock/wellbeing');
+  });
+});
+
 describe('paddockScreen journey card', () => {
+  beforeEach(() => mockChips.mockReturnValue({ data: undefined }));
+
   it('shows the Founding Member badge for a founding member', () => {
     mockMembership.mockReturnValue({ data: { since: '2026-03-02T00:00:00.000Z', foundingMember: true, status: 'active' } });
     render(<PaddockScreen />);

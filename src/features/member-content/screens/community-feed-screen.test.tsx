@@ -187,6 +187,7 @@ describe('communityFeedView', () => {
 const CHIPS: FeedChip[] = [
   { id: 'all', label: 'All', kind: 'all', spaceIds: [] },
   { id: 'polls', label: 'Polls', kind: 'polls', spaceIds: [] },
+  { id: 'wellbeing', label: 'Wellbeing', kind: 'wellbeing', spaceIds: [] },
 ];
 
 function feedResult(overrides: Record<string, unknown> = {}) {
@@ -226,6 +227,27 @@ describe('signedInCommunityFeed', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Polls' }));
 
     expect(screen.getByText('No polls right now')).toBeOnTheScreen();
+  });
+
+  it('filters the feed by the wellbeing chip and shows its own empty state', () => {
+    mockUseMemberFeed.mockReturnValue(feedResult({ data: [], contentState: 'empty' }));
+
+    render(<CommunityFeedScreen />);
+    fireEvent.press(screen.getByRole('button', { name: 'Wellbeing' }));
+
+    const lastCall = mockUseMemberFeed.mock.calls[mockUseMemberFeed.mock.calls.length - 1];
+    expect(lastCall[1]).toEqual({ category: 'wellbeing' });
+    expect(screen.getByText('No wellbeing posts yet')).toBeOnTheScreen();
+  });
+
+  it('falls back to All when a stored Wellbeing chip is missing from an older backend', () => {
+    mockGetItem.mockReturnValue('wellbeing');
+    mockUseFeedChips.mockReturnValue({ data: { ok: true, chips: CHIPS.slice(0, 2) }, isError: false, isLoading: false });
+
+    render(<CommunityFeedScreen />);
+
+    const lastCall = mockUseMemberFeed.mock.calls[mockUseMemberFeed.mock.calls.length - 1];
+    expect(lastCall[1]).toBeUndefined();
   });
 
   it('hides the chip row while chips are loading with nothing cached', () => {

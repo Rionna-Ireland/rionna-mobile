@@ -151,3 +151,17 @@ describe('useMemberFeed filtering', () => {
     expect(result.current.featured).toBeNull();
   });
 });
+
+describe('useMemberFeed wellbeing filter', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('sends only filterCategory for the wellbeing filter', async () => {
+    mockGet.mockResolvedValue({ data: { ok: true, items: [], page: 1, hasNextPage: false } });
+    const { result } = renderHook(() => useMemberFeed(SCOPE, { category: 'wellbeing' }), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(mockGet).toHaveBeenCalledWith('/api/circle/member-feed', {
+      params: { organizationId: 'org-1', page: 1, perPage: 15, filterCategory: 'wellbeing' },
+    });
+  });
+});

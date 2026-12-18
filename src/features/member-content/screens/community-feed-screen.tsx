@@ -78,6 +78,8 @@ export function emptyCopyForChip(chip: FeedChip | undefined): { title: string; m
       return { title: translate('community.feed.emptyHorsesTitle'), message: translate('community.feed.emptyHorsesBody') };
     case 'polls':
       return { title: translate('community.feed.emptyPollsTitle'), message: '' };
+    case 'wellbeing':
+      return { title: translate('community.feed.emptyWellbeingTitle'), message: translate('community.feed.emptyWellbeingBody') };
     case 'news':
     case 'charity':
       return { title: translate('community.feed.emptyStoriesTitle'), message: '' };

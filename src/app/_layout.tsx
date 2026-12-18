@@ -252,6 +252,10 @@ function modalStackScreens(): StackScreenSpec[] {
       name: 'paddock/charity',
       options: { title: translate('nav.charityImpact'), headerBackTitle: translate('nav.paddock') },
     },
+    {
+      name: 'paddock/wellbeing',
+      options: { title: translate('paddock.wellbeing.title'), headerBackTitle: translate('nav.paddock') },
+    },
     { name: 'profile', options: { title: translate('nav.profile'), headerBackTitle: translate('nav.back') } },
     { name: 'notifications', options: { title: translate('nav.notifications'), headerBackTitle: translate('nav.home') } },
     {
