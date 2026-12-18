@@ -70,6 +70,14 @@ describe('buildHeroSlides', () => {
     expect(slide.title).toBe('Ashfield Rose runs at Leopardstown');
   });
 
+  it('says what happened when a runner did not finish', () => {
+    const ranAt = new Date(now.getTime() - DAY);
+    const title = (outcomeCode?: string) =>
+      buildHeroSlides({ nextRun: null, news: [], results: [result(ranAt, { finishingPosition: null, outcomeCode })] }, now)[0].title;
+    expect(title('UR')).toBe('Mountain Thyme unseated rider at Naas');
+    expect(title()).toBe('Mountain Thyme ran at Naas');
+  });
+
   it('builds news slides from the subtitle and ignores the image', () => {
     const [slide] = buildHeroSlides({ nextRun: null, news: [news('a')], results: [] }, now);
     expect(slide).toMatchObject({

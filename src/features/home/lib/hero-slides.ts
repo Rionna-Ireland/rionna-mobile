@@ -2,6 +2,8 @@ import type { Href } from 'expo-router';
 import type { NewsItem } from '@/features/pulse/api/use-latest-news';
 import type { LatestResult, NextRunEntry } from '@/features/pulse/types';
 
+import { raceOutcomeText } from '@/features/stables/lib/race-outcome';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const RESULT_WINDOW_MS = 7 * DAY_MS;
 export const MAX_HERO_SLIDES = 5;
@@ -103,7 +105,7 @@ function resultSlide(result: HeroResultInput): HeroSlide {
   const course = result.race.meeting.course.name;
   const title = pos
     ? `${result.horse.name} finishes ${ordinal(pos)} at ${course}`
-    : `${result.horse.name} ran at ${course}`;
+    : `${result.horse.name} ${raceOutcomeText(result.outcomeCode) ?? 'ran'} at ${course}`;
   // Replays are hidden for v1 (S13-16): the result slide always opens the horse.
   const cta: HeroSlideCta = { label: 'See the result', kind: 'route', href: `/stables/${result.horse.id}` };
   return {

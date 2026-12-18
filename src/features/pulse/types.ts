@@ -27,6 +27,8 @@ export type NextRunEntry = {
 export type LatestResult = {
   id: string;
   finishingPosition: number | null;
+  // Result code when there is no position ("PU", "UR"). Absent on older payloads.
+  outcomeCode?: string | null;
   horse: {
     id: string;
     name: string;
