@@ -1,20 +1,75 @@
-import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 import type { HeroSlide } from '@/features/home/lib/hero-slides';
 
 import { useRouter } from 'expo-router';
 import * as React from 'react';
-import { View } from 'react-native';
-import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
-import { Button, Card, Dots, Text } from '@/components/ui';
+import { Button, Card, Dots, Gradient, Image, MonoLabel, Text } from '@/components/ui';
+import { countdownLabel } from '@/features/home/lib/hero-slides';
 import { splitHeadline } from '@/features/home/lib/split-headline';
+import { usePagedCarousel } from '@/features/home/lib/use-paged-carousel';
+import { translate } from '@/lib/i18n';
+import { useMotion } from '@/lib/motion';
 
 /**
- * Figma "News" hero: 358×239 navy card. A floor, not a fixed height (A-021):
+ * S18-11: taller than Figma's 239 so the photo has room. A floor, not a fixed height (A-021):
  * at larger Dynamic Type a 3-line headline + CTA outgrows it, so every slide
  * grows to the tallest one and paging stays aligned.
  */
-const HERO_HEIGHT = 239;
+export const HERO_HEIGHT = 360;
+/** How far (pt) the photo drifts against a swipe or scroll; it overfills the card by the same. */
+const DRIFT = 36;
+const TICK_MS = 30_000;
+
+/** Full-bleed photo behind a slide, moving slower than the card. Still under Reduce Motion. */
+function HeroPhoto({ uri, index, progress, scrollY }: { uri: string | null; index: number; progress: SharedValue<number>; scrollY: SharedValue<number> }) {
+  const { reduceMotion } = useMotion();
+  const drift = useAnimatedStyle(() => {
+    if (reduceMotion)
+      return { transform: [{ translateX: 0 }, { translateY: 0 }] };
+    const x = Math.max(-1, Math.min(1, progress.get() - index));
+    const y = Math.max(0, Math.min(1, scrollY.get() / HERO_HEIGHT));
+    return { transform: [{ translateX: x * DRIFT }, { translateY: y * DRIFT }] };
+  });
+  return (
+    <>
+      <Animated.View pointerEvents="none" style={[styles.photo, drift]}>
+        <Image
+          testID={`home-hero-photo-${index}`}
+          source={uri ? { uri } : null}
+          contentFit="cover"
+          style={StyleSheet.absoluteFill}
+          fallback={{ colourway: 'navy' }}
+          accessibilityIgnoresInvertColors
+        />
+      </Animated.View>
+      <Gradient variant="photo-scrim" pointerEvents="none" style={StyleSheet.absoluteFill} />
+    </>
+  );
+}
+
+/** "Off in 2h 14m" on the day of the race; otherwise the slide's usual date line. */
+function When({ slide }: { slide: HeroSlide }) {
+  const [now, setNow] = React.useState(() => new Date());
+  React.useEffect(() => {
+    if (!slide.postTime)
+      return;
+    const timer = setInterval(() => setNow(new Date()), TICK_MS);
+    return () => clearInterval(timer);
+  }, [slide.postTime]);
+  const countdown = countdownLabel(slide.postTime, now);
+  if (countdown) {
+    return (
+      <View testID="home-hero-countdown" accessible accessibilityLabel={`${translate('home.hero.offIn')} ${countdown}`}>
+        <MonoLabel tone="white">{translate('home.hero.offIn')}</MonoLabel>
+        <Text variant="display-xl" className="text-primary-fixed">{countdown}</Text>
+      </View>
+    );
+  }
+  return slide.date ? <Text variant="body-sm" className="text-white/80">{slide.date}</Text> : null;
+}
 
 function Headline({ title }: { title: string }) {
   const { accent, rest } = splitHeadline(title);
@@ -32,9 +87,11 @@ type SlideProps = {
   index: number;
   minHeight: number;
   onHeight: (height: number) => void;
+  progress: SharedValue<number>;
+  scrollY: SharedValue<number>;
 };
 
-function Slide({ slide, width, index, minHeight, onHeight }: SlideProps) {
+function Slide({ slide, width, index, minHeight, onHeight, progress, scrollY }: SlideProps) {
   const router = useRouter();
   const onPress = () => router.push(slide.cta.href);
   return (
@@ -43,12 +100,13 @@ function Slide({ slide, width, index, minHeight, onHeight }: SlideProps) {
       testID={`home-hero-slide-${index}`}
       className="justify-between"
       style={{ width, minHeight }}
+      patternOverlay={<HeroPhoto uri={slide.imageUrl} index={index} progress={progress} scrollY={scrollY} />}
       onLayout={e => onHeight(e.nativeEvent.layout.height)}
     >
       <Headline title={slide.title} />
       <View className="gap-4">
         <View className="gap-1 pr-10">
-          {slide.date ? <Text variant="body-sm" className="text-white/80">{slide.date}</Text> : null}
+          <When slide={slide} />
           {slide.excerpt ? <Text variant="body" className="text-white" numberOfLines={1}>{slide.excerpt}</Text> : null}
         </View>
         <Button
@@ -70,24 +128,12 @@ function Slide({ slide, width, index, minHeight, onHeight }: SlideProps) {
  * slides, no virtualisation needed); native paging snap. The dots' pill tracks
  * the scroll position on the UI thread (S14-02 §7); `index` is for a11y.
  */
-export function HeroCarousel({ slides, width }: { slides: HeroSlide[]; width: number }) {
-  const [index, setIndex] = React.useState(0);
+export function HeroCarousel({ slides, width, scrollY }: { slides: HeroSlide[]; width: number; scrollY: SharedValue<number> }) {
   const [tallest, setTallest] = React.useState(HERO_HEIGHT);
   const onSlideHeight = React.useCallback((height: number) => {
     setTallest(prev => (height > prev ? height : prev));
   }, []);
-  const progress = useSharedValue(0);
-  const onScrollUI = useAnimatedScrollHandler((e) => {
-    progress.set(e.contentOffset.x / width);
-  });
-
-  const onScrollEnd = React.useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const next = Math.round(e.nativeEvent.contentOffset.x / width);
-      setIndex(Math.max(0, Math.min(slides.length - 1, next)));
-    },
-    [width, slides.length],
-  );
+  const { index, progress, onScroll, onMomentumScrollEnd } = usePagedCarousel(slides.length, width);
 
   if (slides.length === 0)
     return null;
@@ -98,12 +144,12 @@ export function HeroCarousel({ slides, width }: { slides: HeroSlide[]; width: nu
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onScroll={onScrollUI}
-        onMomentumScrollEnd={onScrollEnd}
+        onScroll={onScroll}
+        onMomentumScrollEnd={onMomentumScrollEnd}
         scrollEventThrottle={16}
         testID="home-hero-scroll"
       >
-        {slides.map((slide, i) => <Slide key={slide.key} slide={slide} width={width} index={i} minHeight={tallest} onHeight={onSlideHeight} />)}
+        {slides.map((slide, i) => <Slide key={slide.key} slide={slide} width={width} index={i} minHeight={tallest} onHeight={onSlideHeight} progress={progress} scrollY={scrollY} />)}
       </Animated.ScrollView>
       {slides.length > 1
         ? (
@@ -119,3 +165,5 @@ export function HeroCarousel({ slides, width }: { slides: HeroSlide[]; width: nu
     </View>
   );
 }
+
+const styles = StyleSheet.create({ photo: { position: 'absolute', top: -DRIFT, bottom: -DRIFT, left: -DRIFT, right: -DRIFT } });

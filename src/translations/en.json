@@ -277,13 +277,19 @@
       "morning": "Good morning",
       "named": "{{greeting}}, {{name}}"
     },
+    "hero": {
+      "offIn": "Off in"
+    },
     "insideTrack": {
       "a11y": "Inside Track: {{title}}",
       "kicker": "Inside Track",
       "minWatchOne": "{{count}} min watch",
       "minWatchOther": "{{count}} min watch",
       "new": "NEW",
-      "play": "Play"
+      "play": "Play",
+      "read": "Read",
+      "seeAll": "See all",
+      "seeAllA11y": "See all Inside Track articles"
     },
     "myHorses": {
       "emptyAction": "Go to Stables",
