@@ -88,7 +88,7 @@ export type Entry = {
   race: Race;
 };
 
-export type HorseUpdateType = 'trainer' | 'wellbeing' | 'general' | 'race';
+export type HorseUpdateType = 'wellbeing' | 'general' | 'race';
 
 /**
  * GET /horses/{horseId}/updates -- the horse profile timeline, sourced from
@@ -120,7 +120,6 @@ export type Horse = {
   // `bio` on the backend. Optional here too: older cached payloads (or a
   // backend that hasn't deployed the S8-01 §5 migration yet) won't have it.
   story?: string | null;
-  trainerNotes: string | null;
   photos: HorsePhoto[];
   pedigree: HorsePedigree | null;
   ownershipBlurb: string | null;

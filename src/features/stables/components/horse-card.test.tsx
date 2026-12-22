@@ -22,7 +22,6 @@ function makeHorse(overrides: Partial<Horse> = {}): Horse {
     isFollowing: false,
     inviteOnly: false,
     bio: null,
-    trainerNotes: null,
     photos: [],
     pedigree: null,
     ownershipBlurb: null,

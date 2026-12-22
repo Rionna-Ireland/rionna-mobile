@@ -103,7 +103,7 @@ describe('notificationCentreScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockInbox = baseInbox();
-    mockPrefs = { pushEnabled: true, pushPreferences: { trainerPost: true, horseUpdates: false }, emailPreferences: {} };
+    mockPrefs = { pushEnabled: true, pushPreferences: { horseUpdates: false }, emailPreferences: {} };
   });
 
   it('shows the loading state', () => {
@@ -195,9 +195,9 @@ describe('notificationCentreScreen', () => {
     render(<NotificationCentreScreen />);
     expect(screen.getByText('Race declarations')).toBeOnTheScreen();
     expect(screen.getByText('Results')).toBeOnTheScreen();
-    expect(screen.getByText('Trainer Updates')).toBeOnTheScreen();
+    expect(screen.getByText('Horse Updates')).toBeOnTheScreen();
     expect(screen.getByText('Community Replies')).toBeOnTheScreen();
-    fireEvent(screen.getByTestId('inbox-pref-settings.notifications.trainerUpdates'), 'valueChange', true);
+    fireEvent(screen.getByTestId('inbox-pref-settings.notifications.horseUpdatesShort'), 'valueChange', true);
     expect(mockUpdatePrefs.mutate).toHaveBeenCalledWith({ pushPreferences: { horseUpdates: true } });
     fireEvent.press(screen.getByTestId('inbox-all-preferences'));
     expect(mockPush).toHaveBeenCalledWith('/settings/notifications');

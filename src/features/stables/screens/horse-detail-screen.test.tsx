@@ -46,7 +46,6 @@ function baseHorse(overrides: Partial<HorseDetail> = {}): HorseDetail {
     inviteOnly: false,
     bio: null,
     story: null,
-    trainerNotes: null,
     photos: [],
     pedigree: null,
     ownershipBlurb: null,
@@ -137,7 +136,7 @@ describe('horseDetailScreen', () => {
 
   it('renders story, updates and wellbeing sections with matching chips', () => {
     withHorse(baseHorse({ story: 'A long and storied career on the flat.', pedigree: { sire: 'Galileo', dam: 'Urban Sea' } }));
-    mockUseHorseUpdates.mockReturnValue({ data: [update('u1', 'wellbeing', 'Vet check — all clear'), update('u2', 'trainer', 'Strong gallop')] });
+    mockUseHorseUpdates.mockReturnValue({ data: [update('u1', 'wellbeing', 'Vet check — all clear'), update('u2', 'general', 'Strong gallop')] });
 
     render(<HorseProfileScreen />);
 
@@ -238,7 +237,7 @@ describe('horseDetailScreen section chips', () => {
       story: 'Story.',
       entries: [makeEntry({ id: 'r1', status: 'RAN', daysFromNow: -20 })],
     }));
-    mockUseHorseUpdates.mockReturnValue({ data: [update('u1', 'wellbeing', 'Vet check'), update('u2', 'trainer', 'Gallop')] });
+    mockUseHorseUpdates.mockReturnValue({ data: [update('u1', 'wellbeing', 'Vet check'), update('u2', 'general', 'Gallop')] });
 
     render(<HorseProfileScreen />);
 

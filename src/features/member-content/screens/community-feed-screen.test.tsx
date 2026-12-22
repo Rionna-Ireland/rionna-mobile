@@ -133,13 +133,13 @@ describe('communityFeedView', () => {
   it('renders the featured card only when data is supplied (S13-11 slot)', () => {
     const { rerender } = render(<CommunityFeedView {...BASE_PROPS} />);
     expect(screen.queryByTestId('featured-card')).not.toBeOnTheScreen();
-    rerender(<CommunityFeedView {...BASE_PROPS} featuredCard={{ id: 'qa', kicker: 'Live Q&A', title: 'Ask the trainer' }} />);
+    rerender(<CommunityFeedView {...BASE_PROPS} featuredCard={{ id: 'qa', kicker: 'Live Q&A', title: 'Ask the vet' }} />);
     expect(screen.getByTestId('featured-card')).toBeOnTheScreen();
   });
 
   it('opens the featured card with its id when pressed', () => {
     const onOpenFeaturedCard = jest.fn();
-    render(<CommunityFeedView {...BASE_PROPS} featuredCard={{ id: 'evt-9', kicker: 'Live Q&A', title: 'Ask the trainer' }} onOpenFeaturedCard={onOpenFeaturedCard} />);
+    render(<CommunityFeedView {...BASE_PROPS} featuredCard={{ id: 'evt-9', kicker: 'Live Q&A', title: 'Ask the vet' }} onOpenFeaturedCard={onOpenFeaturedCard} />);
     fireEvent.press(screen.getByTestId('featured-card'));
     expect(onOpenFeaturedCard).toHaveBeenCalledWith('evt-9');
   });
@@ -147,7 +147,7 @@ describe('communityFeedView', () => {
   it('shows the role badge only when authorRole is present', () => {
     const { rerender } = render(<CommunityFeedView {...BASE_PROPS} />);
     expect(screen.queryByTestId('role-badge')).not.toBeOnTheScreen();
-    rerender(<CommunityFeedView {...BASE_PROPS} items={[{ ...ITEM, authorRole: 'trainer' }]} />);
+    rerender(<CommunityFeedView {...BASE_PROPS} items={[{ ...ITEM, authorRole: 'staff' }]} />);
     expect(screen.getByTestId('role-badge')).toBeOnTheScreen();
   });
 

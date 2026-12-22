@@ -180,8 +180,8 @@ describe('profile facts (S13-10 field presence)', () => {
 
 describe('getWellbeingUpdates', () => {
   it('keeps the latest wellbeing updates only', () => {
-    const u = (id: string, updateType: 'wellbeing' | 'trainer') => ({ id, updateType, title: id, bodyText: '', publishedAt: '', circlePostId: null });
-    expect(getWellbeingUpdates([u('a', 'wellbeing'), u('b', 'trainer'), u('c', 'wellbeing'), u('d', 'wellbeing'), u('e', 'wellbeing')]).map(x => x.id))
+    const u = (id: string, updateType: 'wellbeing' | 'general') => ({ id, updateType, title: id, bodyText: '', publishedAt: '', circlePostId: null });
+    expect(getWellbeingUpdates([u('a', 'wellbeing'), u('b', 'general'), u('c', 'wellbeing'), u('d', 'wellbeing'), u('e', 'wellbeing')]).map(x => x.id))
       .toEqual(['a', 'c', 'd']);
     expect(getWellbeingUpdates(undefined)).toEqual([]);
   });

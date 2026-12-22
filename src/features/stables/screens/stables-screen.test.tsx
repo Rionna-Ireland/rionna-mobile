@@ -67,7 +67,6 @@ function horse([id, name, status, isFollowing = false]: [string, string, HorseSt
     isFollowing,
     inviteOnly: false,
     bio: null,
-    trainerNotes: null,
     photos: [],
     pedigree: null,
     ownershipBlurb: null,

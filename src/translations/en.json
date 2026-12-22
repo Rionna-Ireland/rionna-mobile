@@ -181,8 +181,7 @@
     },
     "role": {
       "expert": "Expert",
-      "staff": "Staff",
-      "trainer": "Trainer"
+      "staff": "Staff"
     },
     "savedContent": "Showing saved content",
     "space": {
@@ -482,7 +481,8 @@
       "enablePush": "Enable push notifications",
       "events": "Club events",
       "horseDeclared": "Horse declared / non-runner",
-      "horseUpdates": "Horse updates (trainer, wellbeing, race notes)",
+      "horseUpdates": "Horse updates (wellbeing, general, race notes)",
+      "horseUpdatesShort": "Horse Updates",
       "insideTrack": "Inside Track",
       "newsPost": "News posts",
       "polls": "Club votes and polls",
@@ -494,8 +494,7 @@
       "raceDeclarations": "Race declarations",
       "raceResult": "Race results",
       "results": "Results",
-      "title": "Notifications",
-      "trainerUpdates": "Trainer Updates"
+      "title": "Notifications"
     },
     "personalDetails": {
       "email": "Email",
@@ -571,7 +570,6 @@
       "updateTypes": {
         "general": "General",
         "race": "Race notes",
-        "trainer": "Trainer",
         "wellbeing": "Wellbeing"
       },
       "updatesLabel": "Updates",

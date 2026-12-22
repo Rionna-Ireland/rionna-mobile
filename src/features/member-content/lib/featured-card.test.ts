@@ -18,13 +18,13 @@ describe('featured card mapping', () => {
     expect(toFeaturedCardData({
       kind: 'qa',
       eventId: 'evt-1',
-      title: 'Ask the trainer',
+      title: 'Ask the vet',
       startsAt: local(20),
       cta: 'Submit questions now',
     })).toEqual({
       id: 'evt-1',
       kicker: 'Live Q&A · Thursday 8pm',
-      title: 'Ask the trainer',
+      title: 'Ask the vet',
       subtitle: 'Submit questions now',
     });
   });
