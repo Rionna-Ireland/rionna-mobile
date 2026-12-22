@@ -29,13 +29,6 @@ export type HorsePedigree = {
   damsire?: string;
 };
 
-export type Trainer = {
-  id: string;
-  name: string;
-  // S13-10 (not yet shipped): "Kildare". Rendered only when present.
-  location?: string | null;
-};
-
 export type Jockey = {
   id: string;
   name: string;
@@ -124,8 +117,6 @@ export type Horse = {
   pedigree: HorsePedigree | null;
   ownershipBlurb: string | null;
   circleSpaceId: string | null;
-  trainerId: string | null;
-  trainer: Trainer | null;
   sortOrder: number;
   publishedAt: string;
   // Second visibility gate (public marketing site), separate from

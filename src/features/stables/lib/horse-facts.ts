@@ -185,15 +185,6 @@ export function getProfileLine(horse: ProfileFacts): string | null {
   return parts.length > 0 ? parts.join(', ') : null;
 }
 
-/** "G. Byrne, Kildare" (location from S13-10 when present); `null` without a trainer. */
-export function getTrainerLine(horse: Pick<Horse, 'trainer'>): string | null {
-  const name = horse.trainer?.name?.trim();
-  if (!name)
-    return null;
-  const location = horse.trainer?.location?.trim();
-  return location ? `${name}, ${location}` : name;
-}
-
 const COUNTRY_NAMES: Record<string, string> = {
   IRE: 'Ireland',
   IRL: 'Ireland',

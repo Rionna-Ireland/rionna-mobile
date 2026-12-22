@@ -26,8 +26,6 @@ function makeHorse(overrides: Partial<Horse> = {}): Horse {
     pedigree: null,
     ownershipBlurb: null,
     circleSpaceId: null,
-    trainerId: null,
-    trainer: null,
     sortOrder: 0,
     publishedAt: '2026-01-01T00:00:00.000Z',
     latestEntryId: null,
@@ -70,16 +68,15 @@ function declaredEntry(): Entry {
 }
 
 describe('horseCard', () => {
-  it('renders name, trainer, status pill and Follow', () => {
+  it('renders name, status pill and Follow', () => {
     render(
       <HorseCard
-        horse={makeHorse({ trainer: { id: 't', name: 'G. Byrne' } })}
+        horse={makeHorse()}
         onPress={jest.fn()}
         onToggleFollow={jest.fn()}
       />,
     );
     expect(screen.getByText('Laska')).toBeOnTheScreen();
-    expect(screen.getByText('G. Byrne')).toBeOnTheScreen();
     expect(screen.getByText('In Training')).toBeOnTheScreen();
     expect(screen.getByText('Follow')).toBeOnTheScreen();
     expect(screen.queryByTestId('declared-pill')).toBeNull();

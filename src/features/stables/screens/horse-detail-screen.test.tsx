@@ -50,8 +50,6 @@ function baseHorse(overrides: Partial<HorseDetail> = {}): HorseDetail {
     pedigree: null,
     ownershipBlurb: null,
     circleSpaceId: null,
-    trainerId: null,
-    trainer: null,
     sortOrder: 0,
     publishedAt: '2026-01-01T00:00:00.000Z',
     latestEntryId: null,
@@ -184,15 +182,13 @@ describe('horseDetailScreen', () => {
     expect(screen.getByTestId('horse-hero-dots')).toBeOnTheScreen();
   });
 
-  it('shows the trainer alone until S13-10 adds a location and profile line', () => {
-    withHorse(baseHorse({ trainer: { id: 't', name: 'G. Byrne' } }));
+  it('shows the profile line once it arrives', () => {
+    withHorse(baseHorse());
     const { rerender } = render(<HorseProfileScreen />);
-    expect(screen.getByText('G. Byrne')).toBeOnTheScreen();
     expect(screen.queryByTestId('horse-hero-profile-line')).toBeNull();
 
-    withHorse(baseHorse({ trainer: { id: 't', name: 'G. Byrne', location: 'Kildare' }, profileLine: 'Bay filly, 3 years old' }));
+    withHorse(baseHorse({ profileLine: 'Bay filly, 3 years old' }));
     rerender(<HorseProfileScreen />);
-    expect(screen.getByText('G. Byrne, Kildare')).toBeOnTheScreen();
     expect(screen.getByText('Bay filly, 3 years old')).toBeOnTheScreen();
   });
 

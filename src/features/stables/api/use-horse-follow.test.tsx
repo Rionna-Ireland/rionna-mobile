@@ -42,8 +42,6 @@ function horse(overrides: Partial<Horse> = {}): Horse {
     pedigree: null,
     ownershipBlurb: null,
     circleSpaceId: null,
-    trainerId: null,
-    trainer: null,
     sortOrder: 0,
     publishedAt: '2026-01-01T00:00:00.000Z',
     latestEntryId: null,

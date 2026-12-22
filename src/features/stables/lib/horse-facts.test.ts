@@ -17,7 +17,6 @@ import {
   getProfileLine,
   getResults,
   getStoryText,
-  getTrainerLine,
   getWellbeingRows,
   getWellbeingUpdates,
   ordinal,
@@ -155,12 +154,6 @@ describe('profile facts (S13-10 field presence)', () => {
     expect(getProfileLine({ colour: 'Bay', sex: 'FILLY', ageYears: 3 })).toBe('Bay filly, 3 years old');
     expect(getProfileLine({ sex: 'COLT', ageYears: 1 })).toBe('Colt, 1 year old');
     expect(getProfileLine({ colour: 'Chestnut' })).toBe('Chestnut');
-  });
-
-  it('shows the trainer alone until a location exists', () => {
-    expect(getTrainerLine({ trainer: { id: 't', name: 'G. Byrne' } })).toBe('G. Byrne');
-    expect(getTrainerLine({ trainer: { id: 't', name: 'G. Byrne', location: 'Kildare' } })).toBe('G. Byrne, Kildare');
-    expect(getTrainerLine({ trainer: null })).toBeNull();
   });
 
   it('formats the foaled line from date and/or place', () => {
