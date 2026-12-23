@@ -310,8 +310,8 @@ describe('composePostScreen media', () => {
     }));
   });
 
-  async function addPhoto() {
-    typeEnoughBody();
+  async function addPhoto(body = 'Ten characters plus') {
+    fireEvent.changeText(screen.getByLabelText('Post body'), body);
     fireEvent.press(screen.getByTestId('compose-media-add'));
     await waitFor(() => expect(mockUploadMedia).toHaveBeenCalled());
   }
@@ -329,6 +329,28 @@ describe('composePostScreen media', () => {
 
     fireEvent.press(screen.getByTestId('compose-post-submit'));
     expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ media: [{ mediaToken: 'tok-1' }] }));
+  });
+
+  it.each(['', 'Lovely'])('posts media with body %j and no title', async (body) => {
+    render(<ComposePostScreen />);
+    await addPhoto(body);
+    await act(async () => resolveUpload('tok-1'));
+    expect(submitDisabled()).toBe(false);
+
+    fireEvent.press(screen.getByTestId('compose-post-submit'));
+    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ body, media: [{ mediaToken: 'tok-1' }] }));
+  });
+
+  it('says why Post is disabled', async () => {
+    render(<ComposePostScreen />);
+    fireEvent.changeText(screen.getByLabelText('Post body'), 'Lovely');
+    expect(screen.getByText('Write a little more, or add a title, photo or video.')).toBeOnTheScreen();
+
+    await addPhoto();
+    expect(screen.getByText('You can post once your photos and video finish uploading.')).toBeOnTheScreen();
+
+    await act(async () => rejectUpload(new Error('boom')));
+    expect(screen.getByText('Something didn\'t upload. Retry it or remove it to post.')).toBeOnTheScreen();
   });
 
   it('keeps Post disabled on failure and retries on tap', async () => {

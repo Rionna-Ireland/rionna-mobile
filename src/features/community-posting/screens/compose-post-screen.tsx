@@ -51,8 +51,20 @@ function useSpacesInFeedOrder(scope: MemberContentScope, spaces: PostableSpace[]
   );
 }
 
-function canSubmitPost(title: string, body: string) {
-  return title.trim().length > 0 || body.trim().length >= MIN_BODY_LENGTH;
+/** Mirrors the backend's `createPost` rule: a title, enough text, or any media. */
+function hasEnoughToPost(title: string, body: string, mediaCount: number) {
+  return title.trim().length > 0 || body.trim().length >= MIN_BODY_LENGTH || mediaCount > 0;
+}
+
+/** Why Post is disabled, once the member has started; an untouched form needs no explanation. */
+function disabledReason(body: string, enough: boolean, media: { isBusy: boolean; hasFailed: boolean }) {
+  if (media.hasFailed) {
+    return translate('community.compose.uploadsFailed');
+  }
+  if (media.isBusy && enough) {
+    return translate('community.compose.uploadsPending');
+  }
+  return !enough && body.trim().length > 0 ? translate('community.compose.tooShort') : null;
 }
 
 /**
@@ -181,16 +193,20 @@ function SpacesStatus({ isError, isEmpty, onRetry }: SpacesStatusProps) {
 
 type ComposeFooterProps = {
   errorMessage: string | null;
+  hint: string | null;
   isPending: boolean;
   canSubmit: boolean;
   onSubmit: () => void;
 };
 
-function ComposeFooter({ errorMessage, isPending, canSubmit, onSubmit }: ComposeFooterProps) {
+function ComposeFooter({ errorMessage, hint, isPending, canSubmit, onSubmit }: ComposeFooterProps) {
   return (
     <View className="mt-4 gap-3">
       {errorMessage
         ? <Text variant="body" className="text-plum">{errorMessage}</Text>
+        : null}
+      {hint
+        ? <Text variant="body-sm" className="text-ink-variant" accessibilityLiveRegion="polite">{hint}</Text>
         : null}
       <Button
         testID="compose-post-submit"
@@ -247,13 +263,6 @@ export function ComposePostScreen() {
     }
   }, [failure]);
 
-  const onSelectSpace = React.useCallback(
-    (space: PostableSpace) => {
-      setSelectedSpaceId(space.id);
-    },
-    [setSelectedSpaceId],
-  );
-
   const onSubmit = React.useCallback(async () => {
     if (!selectedSpaceId) {
       return;
@@ -279,6 +288,7 @@ export function ComposePostScreen() {
 
   const spacesEmpty = spacesQuery.isSuccess && spaces.length === 0;
   const spacesUnusable = spacesQuery.isError || spacesEmpty;
+  const enoughToPost = hasEnoughToPost(title, body, media.items.length);
   const spacesLoading = !spacesQuery.isError && !spacesQuery.isSuccess;
 
   return (
@@ -305,12 +315,13 @@ export function ComposePostScreen() {
               )
             : (
                 <>
-                  <SpaceChips spaces={spaces} selectedSpaceId={selectedSpaceId} onSelect={onSelectSpace} />
+                  <SpaceChips spaces={spaces} selectedSpaceId={selectedSpaceId} onSelect={space => setSelectedSpaceId(space.id)} />
                   <ComposeFields title={title} onChangeTitle={setTitle} body={body} onChangeBody={setBody} />
                   <View className="mt-1">
                     <ComposeMediaStrip
                       items={media.items}
                       canAdd={media.canAdd}
+                      isAdding={media.isAdding}
                       error={media.error}
                       onAdd={() => void media.add()}
                       onRemove={media.remove}
@@ -321,8 +332,9 @@ export function ComposePostScreen() {
               )}
         <ComposeFooter
           errorMessage={failure ? translate(FAILURE_KEY[failure]) : null}
+          hint={disabledReason(body, enoughToPost, media)}
           isPending={isPending}
-          canSubmit={canSubmitPost(title, body) && Boolean(selectedSpaceId) && !media.isBusy}
+          canSubmit={enoughToPost && Boolean(selectedSpaceId) && !media.isBusy}
           onSubmit={() => void onSubmit()}
         />
       </ScrollView>

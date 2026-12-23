@@ -23,6 +23,7 @@ let nextId = 0;
 export function useComposeMedia(organizationId: string) {
   const [items, setItems] = React.useState<ComposeMediaItem[]>([]);
   const [error, setError] = React.useState<string | null>(null);
+  const [isAdding, setIsAdding] = React.useState(false);
   const controllers = React.useRef(new Map<string, AbortController>());
   const itemsRef = React.useRef(items);
   itemsRef.current = items;
@@ -50,7 +51,9 @@ export function useComposeMedia(organizationId: string) {
   }, [organizationId, patch]);
 
   const add = React.useCallback(async () => {
-    const result = await pickMedia(itemsRef.current.map(item => item.media));
+    // Stays on after the picker closes, while iOS copies a large video out of the library.
+    setIsAdding(true);
+    const result = await pickMedia(itemsRef.current.map(item => item.media)).finally(() => setIsAdding(false));
     setError(result.error);
     const added = result.items.map(media => ({ id: `m${nextId++}`, media, status: 'uploading' as const, progress: 0 }));
     if (added.length === 0) {
@@ -86,6 +89,8 @@ export function useComposeMedia(organizationId: string) {
     remove,
     retry,
     canAdd: items.length < MAX_IMAGES + MAX_VIDEOS,
-    isBusy: items.some(item => item.status !== 'done'),
+    isAdding,
+    isBusy: isAdding || items.some(item => item.status !== 'done'),
+    hasFailed: items.some(item => item.status === 'failed'),
   };
 }

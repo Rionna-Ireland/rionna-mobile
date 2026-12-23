@@ -79,7 +79,9 @@ export function validateMedia(candidates: PickedMedia[], existing: PickedMedia[]
 
 /**
  * Launches the native picker (photos and videos, multi-select) and returns the
- * validated selection. Resolves empty on cancel or denied permission.
+ * validated selection. Resolves empty on cancel. Asks for no photo library
+ * permission: the system picker runs without one, and a past "Don't Allow"
+ * would otherwise stop the member adding anything.
  *
  * `expo-image-picker` is lazily required inside the function body — a
  * top-level import would touch the native module at module-eval time,
@@ -91,18 +93,22 @@ export async function pickMedia(existing: PickedMedia[]): Promise<PickMediaResul
     return { items: [], error: translate('community.compose.tooManyPhotos') };
   }
   const ImagePicker = require('expo-image-picker') as typeof import('expo-image-picker');
-  const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!perm.granted) {
-    return { items: [], error: null };
+  let res: Awaited<ReturnType<typeof ImagePicker.launchImageLibraryAsync>>;
+  try {
+    res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images', 'videos'],
+      allowsMultipleSelection: true,
+      selectionLimit: remaining,
+      preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+      quality: 0.8,
+      exif: false,
+    });
   }
-  const res = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images', 'videos'],
-    allowsMultipleSelection: true,
-    selectionLimit: remaining,
-    preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
-    quality: 0.8,
-    exif: false,
-  });
+  catch (e) {
+    // e.g. an iCloud-only item that couldn't download: one bad item rejects the whole pick.
+    console.warn('[compose] Media picker failed:', e);
+    return { items: [], error: translate('community.compose.pickFailed') };
+  }
   if (res.canceled) {
     return { items: [], error: null };
   }

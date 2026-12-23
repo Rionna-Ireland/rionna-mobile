@@ -11,6 +11,7 @@ import { translate } from '@/lib/i18n';
 type ComposeMediaStripProps = {
   items: ComposeMediaItem[];
   canAdd: boolean;
+  isAdding: boolean;
   error: string | null;
   onAdd: () => void;
   onRemove: (id: string) => void;
@@ -76,7 +77,7 @@ function Thumb({ item, onRemove, onRetry }: { item: ComposeMediaItem; onRemove: 
 }
 
 /** Composer photos/video: labelled thumbnail row with upload progress, retry and remove, then the add button. */
-export function ComposeMediaStrip({ items, canAdd, error, onAdd, onRemove, onRetry }: ComposeMediaStripProps) {
+export function ComposeMediaStrip({ items, canAdd, isAdding, error, onAdd, onRemove, onRetry }: ComposeMediaStripProps) {
   return (
     <View className="gap-3">
       {items.length > 0
@@ -102,6 +103,7 @@ export function ComposeMediaStrip({ items, canAdd, error, onAdd, onRemove, onRet
                 variant="secondary"
                 size="md"
                 fullWidth={false}
+                loading={isAdding}
                 label={translate(items.length > 0 ? 'community.compose.addMore' : 'community.compose.addMedia')}
                 onPress={onAdd}
               />
