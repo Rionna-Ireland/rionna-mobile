@@ -10,7 +10,7 @@ jest.mock('@/features/settings/api/use-preferences', () => ({
   useUpdatePreferences: () => ({ mutate: jest.fn() }),
 }));
 
-const KEY = 'inbox-pref-settings.notifications.trainerUpdates';
+const KEY = 'inbox-pref-settings.notifications.horseUpdatesShort';
 
 describe('preferencesCard', () => {
   it('shows inline toggles off and disabled when the master push switch is off', () => {

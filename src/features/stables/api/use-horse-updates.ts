@@ -6,7 +6,7 @@ import { STABLES_QUERY_ROOT } from '@/features/stables/types';
 import { client } from '@/lib/api/client';
 
 /**
- * A horse's published updates timeline (trainer notes, wellbeing, general,
+ * A horse's published updates timeline (wellbeing, general,
  * race), newest first -- sourced from the "Horse updates" (MemberPost)
  * feature rather than the (now-deleted) parallel wellbeing system.
  * GET /horses/{horseId}/updates returns published-only entries.

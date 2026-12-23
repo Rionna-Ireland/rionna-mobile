@@ -175,17 +175,17 @@ describe('memberPostView comments', () => {
     expect(screen.getByText('Great going.')).toBeOnTheScreen();
   });
 
-  it('shows the role badge on a trainer comment and on the post author', () => {
+  it('shows the role badge on an expert comment and on the post author', () => {
     render(
       <MemberPostView
         post={{ ...POST, authorRole: 'staff' }}
         contentState="fresh"
-        comments={[comment({ id: 'c-t', authorRole: 'trainer' }), comment({ id: 'c-m' })]}
+        comments={[comment({ id: 'c-t', authorRole: 'expert' }), comment({ id: 'c-m' })]}
       />,
     );
     expect(screen.getAllByTestId('role-badge')).toHaveLength(2);
-    expect(screen.getByText('Trainer')).toBeOnTheScreen();
     expect(screen.getByText('Staff')).toBeOnTheScreen();
+    expect(screen.getByText('Expert')).toBeOnTheScreen();
   });
 
   it('shows the empty state when there are no comments yet', () => {

@@ -46,13 +46,10 @@ function baseHorse(overrides: Partial<HorseDetail> = {}): HorseDetail {
     inviteOnly: false,
     bio: null,
     story: null,
-    trainerNotes: null,
     photos: [],
     pedigree: null,
     ownershipBlurb: null,
     circleSpaceId: null,
-    trainerId: null,
-    trainer: null,
     sortOrder: 0,
     publishedAt: '2026-01-01T00:00:00.000Z',
     latestEntryId: null,
@@ -137,7 +134,7 @@ describe('horseDetailScreen', () => {
 
   it('renders story, updates and wellbeing sections with matching chips', () => {
     withHorse(baseHorse({ story: 'A long and storied career on the flat.', pedigree: { sire: 'Galileo', dam: 'Urban Sea' } }));
-    mockUseHorseUpdates.mockReturnValue({ data: [update('u1', 'wellbeing', 'Vet check — all clear'), update('u2', 'trainer', 'Strong gallop')] });
+    mockUseHorseUpdates.mockReturnValue({ data: [update('u1', 'wellbeing', 'Vet check — all clear'), update('u2', 'general', 'Strong gallop')] });
 
     render(<HorseProfileScreen />);
 
@@ -185,15 +182,13 @@ describe('horseDetailScreen', () => {
     expect(screen.getByTestId('horse-hero-dots')).toBeOnTheScreen();
   });
 
-  it('shows the trainer alone until S13-10 adds a location and profile line', () => {
-    withHorse(baseHorse({ trainer: { id: 't', name: 'G. Byrne' } }));
+  it('shows the profile line once it arrives', () => {
+    withHorse(baseHorse());
     const { rerender } = render(<HorseProfileScreen />);
-    expect(screen.getByText('G. Byrne')).toBeOnTheScreen();
     expect(screen.queryByTestId('horse-hero-profile-line')).toBeNull();
 
-    withHorse(baseHorse({ trainer: { id: 't', name: 'G. Byrne', location: 'Kildare' }, profileLine: 'Bay filly, 3 years old' }));
+    withHorse(baseHorse({ profileLine: 'Bay filly, 3 years old' }));
     rerender(<HorseProfileScreen />);
-    expect(screen.getByText('G. Byrne, Kildare')).toBeOnTheScreen();
     expect(screen.getByText('Bay filly, 3 years old')).toBeOnTheScreen();
   });
 
@@ -238,7 +233,7 @@ describe('horseDetailScreen section chips', () => {
       story: 'Story.',
       entries: [makeEntry({ id: 'r1', status: 'RAN', daysFromNow: -20 })],
     }));
-    mockUseHorseUpdates.mockReturnValue({ data: [update('u1', 'wellbeing', 'Vet check'), update('u2', 'trainer', 'Gallop')] });
+    mockUseHorseUpdates.mockReturnValue({ data: [update('u1', 'wellbeing', 'Vet check'), update('u2', 'general', 'Gallop')] });
 
     render(<HorseProfileScreen />);
 

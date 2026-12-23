@@ -15,7 +15,6 @@ import {
   formatDeclaredDate,
   getDeclaredEntry,
   getProfileLine,
-  getTrainerLine,
 } from '@/features/stables/lib/horse-facts';
 import { cardPhotoUri, heroPhotoUri } from '@/features/stables/lib/photo-uris';
 import { tx } from '@/features/stables/lib/tx';
@@ -52,7 +51,6 @@ function horseCardA11yLabel(horse: Horse, declaredDate: string | null, showFollo
   return a11ySummary([
     horse.name,
     getProfileLine(horse),
-    getTrainerLine(horse),
     horse.inviteOnly && translate('stables.card.private'),
     pill,
     showFollow && horse.isFollowing && translate('stables.follow.followingA11y'),
@@ -61,7 +59,7 @@ function horseCardA11yLabel(horse: Horse, declaredDate: string | null, showFollo
 
 /**
  * Stables list card (S13-04 §3, Figma frame 6): white row card, 86×146
- * photo on the left, name / ⏳profile line / trainer on the right, then the
+ * photo on the left, name / ⏳profile line on the right, then the
  * status (or Declared) pill and the Follow button along the bottom. The
  * photo is a hero-transition source (S14-05): `onPress` should open the
  * detail with `heroSourceKey('stables', horse.id)`.
@@ -70,7 +68,6 @@ export function HorseCard({ horse, onPress, onToggleFollow, followPending = fals
   const photoUrl = horse.photos[0]?.url;
   const nameRef = React.useRef<View>(null);
   const profileLine = getProfileLine(horse);
-  const trainerLine = getTrainerLine(horse);
   const declared = getDeclaredEntry(horse.entries);
 
   const follow = onToggleFollow
@@ -123,17 +120,8 @@ export function HorseCard({ horse, onPress, onToggleFollow, followPending = fals
           <View ref={nameRef} collapsable={false}>
             <Text variant="display-sm" numberOfLines={2}>{horse.name}</Text>
           </View>
-          {profileLine || trainerLine
-            ? (
-                <View className="gap-1">
-                  {profileLine
-                    ? <Text testID="horse-card-profile-line" variant="body-sm" className="text-ink-variant">{profileLine}</Text>
-                    : null}
-                  {trainerLine
-                    ? <Text variant="body-sm" className="font-sans-semibold text-label">{trainerLine}</Text>
-                    : null}
-                </View>
-              )
+          {profileLine
+            ? <Text testID="horse-card-profile-line" variant="body-sm" className="text-ink-variant">{profileLine}</Text>
             : null}
           {horse.inviteOnly
             ? <Tag variant="ice" label={translate('stables.card.private')} testID="horse-card-private" />

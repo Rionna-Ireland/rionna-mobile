@@ -11,16 +11,16 @@ jest.mock('@/components/ui/screen-layout', () => ({ useScreenTopPadding: () => 0
 function c(id: string, over: Partial<PostComment> = {}): PostComment {
   return { id, parentCommentId: null, bodyText: `body ${id}`, tiptapDoc: null, authorName: `Author ${id}`, authorAvatarUrl: null, createdAt: '2026-07-01T00:00:00Z', likeCount: 0, isLiked: false, canDelete: false, replies: [], ...over };
 }
-const PINNED = c('p', { authorName: 'Ger Byrne', authorRole: 'trainer', bodyText: 'An entry is a maybe.' });
+const PINNED = c('p', { authorName: 'Ger Byrne', authorRole: 'expert', bodyText: 'An entry is a maybe.' });
 
 describe('pinned answer card', () => {
   it('renders the card with name line, tag, a11y label; replies label excludes the pin', () => {
     render(<CommentsSection postId="post" pinnedAnswer={PINNED} comments={[c('a')]} total={2} />);
     expect(screen.getByTestId('pinned-answer-card')).toBeOnTheScreen();
-    expect(screen.getByText('Ger Byrne, trainer')).toBeOnTheScreen();
+    expect(screen.getByText('Ger Byrne, expert')).toBeOnTheScreen();
     expect(screen.getByText('Pinned expert answer')).toBeOnTheScreen();
     expect(screen.getByText('Replies (1)')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Pinned expert answer from Ger Byrne, trainer: An entry is a maybe.')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Pinned expert answer from Ger Byrne, expert: An entry is a maybe.')).toBeOnTheScreen();
   });
 
   it('uses the expert label in the name line', () => {

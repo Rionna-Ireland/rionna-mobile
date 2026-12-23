@@ -41,7 +41,7 @@ function CommentRow({ postId, comment, onDeleteComment, pendingDeleteCommentId, 
   const authorName = authorDisplayName(comment.authorName);
   const time = formatRelativeTime(comment.createdAt);
   const deleting = pendingDeleteCommentId === comment.id;
-  // A staff/trainer answer is highlighted lilac (frame 11).
+  // A staff/expert answer is highlighted lilac (frame 11).
   const highlighted = Boolean(comment.authorRole);
   const canDelete = Boolean(comment.canDelete && onDeleteComment);
   const requestDelete = () => confirmDeleteComment(() => onDeleteComment?.(postId, comment.id));

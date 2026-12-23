@@ -15,7 +15,7 @@ const item: MemberFeedItem = {
   excerpt: 'The horses have finished first lot.',
   createdAt: '2026-07-13T08:30:00.000Z',
   spaceName: 'Stable Updates',
-  authorName: 'Jane Trainer',
+  authorName: 'Jane Doyle',
   commentCount: 4,
   likeCount: 9,
   isLiked: false,
@@ -29,7 +29,7 @@ describe('memberFeedCard', () => {
 
     expect(screen.getByText('Morning from the yard')).toBeOnTheScreen();
     expect(screen.getByText('The horses have finished first lot.')).toBeOnTheScreen();
-    expect(screen.getByText('Jane Trainer')).toBeOnTheScreen();
+    expect(screen.getByText('Jane Doyle')).toBeOnTheScreen();
     expect(screen.getByLabelText('9 likes')).toBeOnTheScreen();
     expect(screen.getByLabelText('4 comments')).toBeOnTheScreen();
   });
@@ -97,7 +97,7 @@ describe('memberFeedCard', () => {
   it('reads as one summary with Like as a screen-reader action (A-004)', () => {
     const onToggleLike = jest.fn();
     render(<MemberFeedCard item={item} onOpen={jest.fn()} onToggleLike={onToggleLike} />);
-    const card = screen.getByRole('button', { name: /^Jane Trainer, Stable Updates, .*Morning from the yard/ });
+    const card = screen.getByRole('button', { name: /^Jane Doyle, Stable Updates, .*Morning from the yard/ });
     expect(card.props.accessibilityLabel).toMatch(/The horses have finished first lot\., 9 likes, 4 comments$/);
     expect(card.props.accessibilityActions).toEqual([{ name: 'like', label: 'Like' }]);
     fireEvent(card, 'accessibilityAction', { nativeEvent: { actionName: 'like' } });

@@ -1,7 +1,7 @@
 import { EMAIL_ROWS, INLINE_ROWS, PUSH_ROWS } from '@/features/settings/lib/notification-rows';
 
 describe('notification rows', () => {
-  it('lists push alerts without Circle or trainer-post toggles, with comments on my posts', () => {
+  it('lists push alerts without Circle toggles, with comments on my posts', () => {
     expect(PUSH_ROWS.map(r => r.labelKey)).toEqual([
       'settings.notifications.horseDeclared',
       'settings.notifications.raceResult',

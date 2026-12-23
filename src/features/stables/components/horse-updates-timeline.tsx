@@ -25,7 +25,6 @@ const COLLAPSE_THRESHOLD = 220;
 const COLLAPSED_LINES = 4;
 
 const TYPE_LABELS: Record<HorseUpdateType, TxKeyPath> = {
-  trainer: 'stables.detail.updateTypes.trainer',
   wellbeing: 'stables.detail.updateTypes.wellbeing',
   general: 'stables.detail.updateTypes.general',
   race: 'stables.detail.updateTypes.race',

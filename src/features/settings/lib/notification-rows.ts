@@ -72,7 +72,7 @@ export const INLINE_ROWS: Row[] = [
     set: v => ({ pushPreferences: { raceResult: v } }),
   },
   {
-    labelKey: 'settings.notifications.trainerUpdates',
+    labelKey: 'settings.notifications.horseUpdatesShort',
     get: p => p.pushPreferences.horseUpdates !== false,
     set: v => ({ pushPreferences: { horseUpdates: v } }),
   },

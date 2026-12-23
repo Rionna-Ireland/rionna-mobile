@@ -33,7 +33,7 @@ describe('horseUpdatesTimeline', () => {
       <HorseUpdatesTimeline
         updates={[
           makeUpdate({ id: 'update-1', updateType: 'wellbeing', title: 'All clear', bodyText: 'Routine checkup, all clear.' }),
-          makeUpdate({ id: 'update-2', updateType: 'trainer', title: 'Strong session', bodyText: 'Strong gallop session.' }),
+          makeUpdate({ id: 'update-2', updateType: 'general', title: 'Strong session', bodyText: 'Strong gallop session.' }),
         ]}
       />,
     );
@@ -41,7 +41,7 @@ describe('horseUpdatesTimeline', () => {
     expect(screen.getByText('Wellbeing')).toBeOnTheScreen();
     expect(screen.getByText('All clear')).toBeOnTheScreen();
     expect(screen.getByText('Routine checkup, all clear.')).toBeOnTheScreen();
-    expect(screen.getByText('Trainer')).toBeOnTheScreen();
+    expect(screen.getByText('General')).toBeOnTheScreen();
     expect(screen.getByText('Strong session')).toBeOnTheScreen();
     expect(screen.getByText('Strong gallop session.')).toBeOnTheScreen();
   });
@@ -73,7 +73,6 @@ describe('horseUpdatesTimeline', () => {
       />,
     );
 
-    expect(screen.queryByText('Trainer')).toBeNull();
     expect(screen.queryByText('Wellbeing')).toBeNull();
     expect(screen.queryByText('General')).toBeNull();
     expect(screen.queryByText('Race notes')).toBeNull();

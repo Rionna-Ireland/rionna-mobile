@@ -13,7 +13,7 @@ export type MemberPostCacheLocator = MemberContentScope & {
 export const MEMBER_CONTENT_QUERY_ROOT = 'member-content';
 
 /** S13-11 author role badge values. */
-export type AuthorRole = 'trainer' | 'expert' | 'staff';
+export type AuthorRole = 'expert' | 'staff';
 
 export type MemberFeedItem = {
   id: string;

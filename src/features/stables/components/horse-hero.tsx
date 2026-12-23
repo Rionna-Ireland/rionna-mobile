@@ -24,7 +24,7 @@ import { heroScrollStyle, measuredRect } from '@/features/hero-transition/hero-m
 import { FollowToggle } from '@/features/stables/components/follow-toggle';
 import { PhotoCarousel } from '@/features/stables/components/photo-carousel';
 import { DeclaredPill, StatusPill } from '@/features/stables/components/status-pill';
-import { formatDeclaredDate, getProfileLine, getTrainerLine } from '@/features/stables/lib/horse-facts';
+import { formatDeclaredDate, getProfileLine } from '@/features/stables/lib/horse-facts';
 import { tx } from '@/features/stables/lib/tx';
 import { translate } from '@/lib/i18n';
 import { heroTransition } from '@/lib/motion';
@@ -157,8 +157,7 @@ function HeroTitle({ horse, reveal, onNameLayout }: Pick<HorseHeroProps, 'horse'
   const nameStyle = useAnimatedStyle(() => ({ opacity: revealOpacity(reveal?.name) }));
   const detailsStyle = useAnimatedStyle(() => ({ opacity: revealOpacity(reveal?.details) }));
   const profileLine = getProfileLine(horse);
-  const trainerLine = getTrainerLine(horse);
-  const hasDetails = Boolean(profileLine || trainerLine || horse.inviteOnly);
+  const hasDetails = Boolean(profileLine || horse.inviteOnly);
   const handleNameLayout = () => {
     nameRef.current?.measureInWindow((...values) => {
       const rect = measuredRect(values);
@@ -181,9 +180,6 @@ function HeroTitle({ horse, reveal, onNameLayout }: Pick<HorseHeroProps, 'horse'
                 {profileLine
                   ? <Text testID="horse-hero-profile-line" variant="body" className="text-white">{profileLine}</Text>
                   : null}
-                {trainerLine
-                  ? <Text testID="horse-hero-trainer" variant="body" className="text-white">{trainerLine}</Text>
-                  : null}
                 {horse.inviteOnly
                   ? <Tag variant="ice" label={translate('stables.card.private')} className="mt-1" />
                   : null}
@@ -198,7 +194,7 @@ function HeroTitle({ horse, reveal, onNameLayout }: Pick<HorseHeroProps, 'horse'
 /**
  * Horse detail hero (S13-04 detail §1, Figma frame 7): full-bleed photo
  * under a light status bar with a navy scrim, white back/share bar, name,
- * ⏳profile line, trainer(, ⏳location), then the Declared/status pill and
+ * ⏳profile line, then the Declared/status pill and
  * the Follow toggle. S14-05 animates it: parallax + overscroll stretch on
  * the photo layer, and `reveal` while the hero transition flies in.
  */
