@@ -43,6 +43,10 @@ export type MemberFeedItem = {
   authorAvatarUrl?: string | null;
   /** Inside Track items: video length in seconds, when known. */
   videoDurationSeconds?: number;
+  /** Every photo in the post, when there are at least two. Absent on older backends. */
+  imageUrls?: string[];
+  /** The post has a video. Absent when it doesn't, and on older backends. */
+  hasVideo?: boolean;
 };
 
 /** The Community tab's featured card: the soonest upcoming Q&A event (first page only). */

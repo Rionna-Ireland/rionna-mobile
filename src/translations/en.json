@@ -77,6 +77,7 @@
       "kicker": "New post",
       "mediaLabel": "Photos & video",
       "noSpaces": "You can't post in any spaces yet.",
+      "pickFailed": "Couldn't open that photo or video. Try again, or choose another.",
       "post": "Post",
       "postIn": "Post in",
       "posting": "Posting…",
@@ -87,9 +88,12 @@
       "titlePlaceholder": "Title (optional)",
       "tooManyPhotos": "You can add up to 6 photos.",
       "tooManyVideos": "You can add one video per post.",
+      "tooShort": "Write a little more, or add a title, photo or video.",
       "unsupportedType": "That file type isn't supported. Use JPEG, PNG, WebP or HEIC photos, or MP4 or MOV video.",
       "uploadFailedRetry": "Couldn't upload, tap to retry",
       "uploading": "Uploading",
+      "uploadsFailed": "Something didn't upload. Retry it or remove it to post.",
+      "uploadsPending": "You can post once your photos and video finish uploading.",
       "videoTooBig": "Videos must be under 200 MB."
     },
     "composer": {
@@ -136,10 +140,17 @@
     "media": {
       "closeImage": "Close image",
       "downloadFile": "Download file",
+      "imageFailed": "Photo unavailable",
       "openImage": "View image full screen",
+      "openImageOf": "View photo {{index}} of {{total}} full screen",
+      "photoOne": "1 photo",
+      "photoOther": "{{count}} photos",
+      "playVideo": "Play video",
       "unavailable": "Media unavailable",
       "unsupported": "Unsupported content: {{type}}",
       "unsupportedA11y": "Unsupported Circle content: {{type}}",
+      "video": "Video",
+      "videoFailed": "This video couldn't load.",
       "view": "View media"
     },
     "pinned": {

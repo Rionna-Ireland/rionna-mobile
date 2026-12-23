@@ -2,10 +2,11 @@ import type { MemberFeedItem } from '@/features/member-content/types';
 
 import * as React from 'react';
 
-import { Card, Image, Text } from '@/components/ui';
+import { Card, Text } from '@/components/ui';
 import { a11yCardProps } from '@/components/ui/a11y-card';
+import { FeedMedia } from '@/features/member-content/components/post-media';
 import { ActivityRow, AuthorHeader } from '@/features/member-content/components/post-parts';
-import { feedCardSummary } from '@/features/member-content/lib/post-labels';
+import { feedCardSummary, feedItemMedia } from '@/features/member-content/lib/post-labels';
 import { formatRelativeTime } from '@/features/member-content/lib/space-tag';
 import { translate } from '@/lib/i18n';
 
@@ -33,20 +34,11 @@ function CardContent({ item, onToggleLike, likePending }: CardContentProps) {
         roleLabelText={item.authorRoleLabel}
       />
       {item.title ? <Text variant="title">{item.title}</Text> : null}
-      {item.excerpt
+      {/* A post with no text of its own comes back with its title as the excerpt. */}
+      {item.excerpt && item.excerpt !== item.title
         ? <Text variant="body-lg" className="text-ink-variant" numberOfLines={3}>{item.excerpt}</Text>
         : null}
-      {item.imageUrl
-        ? (
-            <Image
-              source={{ uri: item.imageUrl }}
-              className="aspect-video w-full rounded-md bg-secondary-container"
-              contentFit="cover"
-              cachePolicy="memory-disk"
-              accessibilityLabel={item.title}
-            />
-          )
-        : null}
+      <FeedMedia {...feedItemMedia(item)} videoSeconds={item.videoDurationSeconds} label={item.title} />
       <ActivityRow
         likeCount={item.likeCount}
         commentCount={item.commentCount}

@@ -5,9 +5,10 @@ import { StyleSheet, Text } from 'react-native';
 
 import colors from '@/components/ui/colors';
 import { MotionPressable } from '@/components/ui/pressable';
-import { CircleMediaFrame } from '@/features/member-content/components/circle-media-frame';
 import { CircleUnsupportedBlock } from '@/features/member-content/components/circle-unsupported-block';
+import { CircleVideo } from '@/features/member-content/components/circle-video';
 import { nonEmptyString, safeExternalUrl } from '@/features/member-content/lib/content-format';
+import { mediaMetadata } from '@/features/member-content/lib/media-size';
 import { translate } from '@/lib/i18n';
 
 type CircleFileBlockProps = {
@@ -35,18 +36,10 @@ function isVideoContent(url: string, contentType: string | null): boolean {
   return /\.(mov|mp4|m4v|webm|ogv)(\?|#|$)/i.test(url);
 }
 
-function escapeHtmlAttr(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('"', '&quot;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
-}
-
 /**
  * Circle `file` block — since the iPhone-Safari admin fix, native video
  * uploads publish as `file` blocks (not oEmbed embeds), so the common case
- * here is a club video: play it inline via the sandboxed media frame.
+ * here is a club video: play it inline.
  * Anything else renders as a link that opens externally.
  */
 export function CircleFileBlock({ node, onOpenUrl }: CircleFileBlockProps) {
@@ -62,13 +55,7 @@ export function CircleFileBlock({ node, onOpenUrl }: CircleFileBlockProps) {
     return <CircleUnsupportedBlock type="file" />;
 
   if (isVideoContent(src, contentType)) {
-    return (
-      <CircleMediaFrame
-        fragment={`<video src="${escapeHtmlAttr(src)}" controls playsinline preload="metadata"></video>`}
-        testID="circle-file-webview"
-        onOpenUrl={onOpenUrl}
-      />
-    );
+    return <CircleVideo uri={src} {...mediaMetadata(node)} onOpenUrl={onOpenUrl} />;
   }
 
   const name = nonEmptyString(file?.filename)

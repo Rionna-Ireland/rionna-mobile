@@ -11,7 +11,9 @@ import { CircleFileBlock } from '@/features/member-content/components/circle-fil
 import { CircleImageBlock } from '@/features/member-content/components/circle-image-block';
 import { CircleUnsupportedBlock } from '@/features/member-content/components/circle-unsupported-block';
 import { ImageLightbox, OpenImageContext } from '@/features/member-content/components/image-lightbox';
+import { PhotoGrid } from '@/features/member-content/components/post-media';
 import { nonEmptyString, safeExternalUrl } from '@/features/member-content/lib/content-format';
+import { collectImageUris, imageNodeUri } from '@/features/member-content/lib/media-size';
 import { circleDocHasContent } from '@/features/member-content/tiptap/native-support';
 import { translate } from '@/lib/i18n';
 
@@ -33,17 +35,17 @@ function nodeKey(parentKey: string, node: HydratedNode, index: number): string {
   return `${parentKey}-${node.type ?? 'node'}-${identity ?? index}`;
 }
 
-/** Every image uri in the doc, in reading order (the lightbox pages through them). */
-function collectImageUris(node: HydratedNode | null, out: string[] = []): string[] {
-  if (!node)
-    return out;
-  if (node.type === 'image') {
-    const uri = nonEmptyString(node.attrs?.url) ?? nonEmptyString(node.attrs?.src);
-    if (uri)
-      out.push(uri);
+/** Splits the doc's top level so photos that follow each other can share a grid. */
+function groupPhotos(nodes: HydratedNode[]): HydratedNode[][] {
+  const groups: HydratedNode[][] = [];
+  for (const node of nodes) {
+    const last = groups.at(-1);
+    if (node.type === 'image' && last?.[0].type === 'image')
+      last.push(node);
+    else
+      groups.push([node]);
   }
-  node.content?.forEach(child => collectImageUris(child, out));
-  return out;
+  return groups;
 }
 
 export function CircleTiptapRenderer({
@@ -63,9 +65,12 @@ export function CircleTiptapRenderer({
   return (
     <OpenImageContext value={openImage}>
       <View style={styles.document}>
-        {doc.content?.map((node, index) =>
-          renderBlock(node, `${index}`, { onOpenUrl }),
-        )}
+        {groupPhotos(doc.content ?? []).map((group, index) => {
+          const uris = group.length > 1 ? group.flatMap(node => imageNodeUri(node) ?? []) : [];
+          return uris.length > 1
+            ? <PhotoGrid key={`${index}`} uris={uris} onOpen={openImage} />
+            : group.map((node, i) => renderBlock(node, `${index}-${i}`, { onOpenUrl }));
+        })}
       </View>
       {openIndex !== null
         ? <ImageLightbox uris={imageUris} index={openIndex} onClose={() => setOpenIndex(null)} />

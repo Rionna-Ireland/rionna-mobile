@@ -1,6 +1,6 @@
 import type { PickedMedia } from '@/features/community-posting/types';
 
-import { validateMedia } from '@/features/community-posting/lib/pick-media';
+import { pickMedia, validateMedia } from '@/features/community-posting/lib/pick-media';
 
 function photo(over: Partial<PickedMedia> = {}): PickedMedia {
   return {
@@ -15,6 +15,29 @@ function photo(over: Partial<PickedMedia> = {}): PickedMedia {
 function video(over: Partial<PickedMedia> = {}): PickedMedia {
   return photo({ kind: 'video', mimeType: 'video/mp4', fileName: 'a.mp4', ...over });
 }
+
+const mockLaunch = jest.fn();
+const mockRequestPermission = jest.fn(async () => ({ granted: false }));
+jest.mock('expo-image-picker', () => ({
+  UIImagePickerPreferredAssetRepresentationMode: { Compatible: 'compatible' },
+  requestMediaLibraryPermissionsAsync: () => mockRequestPermission(),
+  launchImageLibraryAsync: () => mockLaunch(),
+}));
+
+describe('pickMedia', () => {
+  it('opens the system picker even when photo library access is denied', async () => {
+    mockLaunch.mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///a.jpg', type: 'image', mimeType: 'image/jpeg', fileName: 'a.jpg', fileSize: 1000 }],
+    });
+    expect((await pickMedia([])).items).toEqual([photo()]);
+  });
+
+  it('reports a picker failure instead of throwing', async () => {
+    mockLaunch.mockRejectedValue(new Error('Failed to read picked video'));
+    expect(await pickMedia([])).toEqual({ items: [], error: 'Couldn\'t open that photo or video. Try again, or choose another.' });
+  });
+});
 
 describe('validateMedia', () => {
   it('accepts valid photos and a video', () => {

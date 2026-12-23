@@ -2,6 +2,7 @@ import type { HydratedNode } from '@/features/member-content/tiptap/hydrate';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { useVideoPlayer } from 'expo-video';
 import * as React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CircleTiptapRenderer } from '@/features/member-content/components/circle-tiptap-renderer';
@@ -135,30 +136,25 @@ describe('circleTiptapRenderer', () => {
 });
 
 describe('circleTiptapRenderer file blocks', () => {
-  it('plays a native-uploaded video file inline through the isolated webview', () => {
-    const onOpenUrl = jest.fn();
-    render(
-      <CircleTiptapRenderer
-        doc={hydrateCircleDoc(FILE_VIDEO_TIPTAP_BODY)}
-        onOpenUrl={onOpenUrl}
-      />,
-    );
+  it('shows an uploaded video as a poster with our play button, then hands over to the system controls', () => {
+    render(<CircleTiptapRenderer doc={hydrateCircleDoc(FILE_VIDEO_TIPTAP_BODY)} />);
+    const player = jest.mocked(useVideoPlayer).mock.results.at(-1)!.value;
+    expect(useVideoPlayer).toHaveBeenLastCalledWith('https://assets-v2.circle.so/capturedvideo.MOV');
 
-    const webView = screen.getByTestId('circle-file-webview');
-    expect(webView.props.source.html).toContain('<video');
-    expect(webView.props.source.html).toContain(
-      'https://assets-v2.circle.so/capturedvideo.MOV',
-    );
-    expect(webView.props.source.html).toContain('playsinline');
-    expect(webView.props.sharedCookiesEnabled).toBe(false);
+    fireEvent.press(screen.getByRole('button', { name: 'Play video' }));
+    expect(player.play).toHaveBeenCalled();
+    expect(screen.queryByTestId('circle-video-play')).toBeNull();
+  });
 
-    expect(
-      webView.props.onShouldStartLoadWithRequest({
-        isTopFrame: true,
-        url: 'https://media.example/full-page',
-      }),
-    ).toBe(false);
-    expect(onOpenUrl).toHaveBeenCalledWith('https://media.example/full-page');
+  it('says when a video cannot load and retries it', () => {
+    const player = jest.mocked(useVideoPlayer).mock.results.at(-1)!.value;
+    player.status = 'error';
+    render(<CircleTiptapRenderer doc={hydrateCircleDoc(FILE_VIDEO_TIPTAP_BODY)} />);
+    player.status = 'readyToPlay';
+
+    expect(screen.getByText('This video couldn\'t load.')).toBeOnTheScreen();
+    fireEvent.press(screen.getByText('Try again'));
+    expect(player.replaceAsync).toHaveBeenCalledWith('https://assets-v2.circle.so/capturedvideo.MOV');
   });
 
   it('renders a non-video file as a pressable download link', () => {
@@ -175,6 +171,29 @@ describe('circleTiptapRenderer file blocks', () => {
     expect(onOpenUrl).toHaveBeenCalledWith(
       'https://assets-v2.circle.so/gallops-notes.pdf',
     );
+  });
+
+  it('groups photos that follow each other, with +N on the fourth, and opens the tapped one', () => {
+    const doc = {
+      type: 'doc',
+      content: [1, 2, 3, 4, 5, 6].map(n => ({ type: 'image', attrs: { url: `https://cdn.example/${n}.jpg` } })),
+    } as HydratedNode;
+    render(
+      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } }}>
+        <CircleTiptapRenderer doc={doc} />
+      </SafeAreaProvider>,
+    );
+
+    expect(screen.getAllByTestId('circle-image-open')).toHaveLength(4);
+    expect(screen.getByText('+2')).toBeOnTheScreen();
+    fireEvent.press(screen.getByLabelText('View photo 2 of 6 full screen'));
+    expect(screen.getByTestId('image-lightbox-count')).toHaveTextContent('2 / 6');
+  });
+
+  it('labels a photo that fails to load', () => {
+    render(<CircleTiptapRenderer doc={hydrateCircleDoc(IMAGE_TIPTAP_BODY)} />);
+    fireEvent(screen.getByTestId('circle-image-content'), 'error', { nativeEvent: { error: '404' } });
+    expect(screen.getByText('Photo unavailable')).toBeOnTheScreen();
   });
 
   it('opens tapped images in a swipeable lightbox at that image', () => {
