@@ -2,13 +2,13 @@ import type { DimensionValue } from 'react-native';
 import type { HydratedNode } from '@/features/member-content/tiptap/hydrate';
 
 import * as React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import colors from '@/components/ui/colors';
-import { Image } from '@/components/ui/image';
 import { MotionPressable } from '@/components/ui/pressable';
 import { OpenImageContext } from '@/features/member-content/components/image-lightbox';
+import { SinglePhoto } from '@/features/member-content/components/post-media';
 import { nonEmptyString } from '@/features/member-content/lib/content-format';
+import { imageNodeUri, learnedRatio, mediaMetadata } from '@/features/member-content/lib/media-size';
 import { translate } from '@/lib/i18n';
 
 type CircleImageBlockProps = {
@@ -29,10 +29,9 @@ function imageAlignment(value: unknown) {
   return 'center' as const;
 }
 
-/** Uses the shared Image: cream placeholder + fade-in like every remote image (A-009). */
 export function CircleImageBlock({ node }: CircleImageBlockProps) {
   const openImage = React.use(OpenImageContext);
-  const uri = nonEmptyString(node.attrs?.url) ?? nonEmptyString(node.attrs?.src);
+  const uri = imageNodeUri(node);
   if (!uri)
     return null;
 
@@ -42,13 +41,11 @@ export function CircleImageBlock({ node }: CircleImageBlockProps) {
   };
 
   const image = (
-    <Image
+    <SinglePhoto
       testID="circle-image-content"
       accessibilityLabel={nonEmptyString(node.attrs?.alt) ?? undefined}
-      cachePolicy="memory-disk"
-      contentFit="contain"
-      source={{ uri }}
-      style={styles.image}
+      uri={uri}
+      ratio={mediaMetadata(node).ratio ?? learnedRatio(uri)}
     />
   );
 
@@ -69,12 +66,3 @@ export function CircleImageBlock({ node }: CircleImageBlockProps) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  image: {
-    aspectRatio: 16 / 9,
-    backgroundColor: colors.surfaceContainer,
-    borderRadius: 8,
-    width: '100%',
-  },
-});

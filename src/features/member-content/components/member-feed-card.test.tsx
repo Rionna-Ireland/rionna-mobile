@@ -104,6 +104,19 @@ describe('memberFeedCard', () => {
     expect(onToggleLike).toHaveBeenCalledWith('post-42', true);
   });
 
+  it('shows every photo and a video, and says so to a screen reader', () => {
+    render(<MemberFeedCard item={{ ...item, imageUrl: 'https://img/1.jpg', imageUrls: ['https://img/1.jpg', 'https://img/2.jpg'], hasVideo: true, videoDurationSeconds: 65 }} onOpen={jest.fn()} />);
+    expect(screen.getByTestId('photo-grid', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('1:05', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /2 photos, Video, 9 likes/ })).toBeOnTheScreen();
+  });
+
+  it('shows a video tile for a post with only a video, and does not repeat the title', () => {
+    render(<MemberFeedCard item={{ ...item, title: 'Shared a video', excerpt: 'Shared a video', hasVideo: true }} onOpen={jest.fn()} />);
+    expect(screen.getByTestId('feed-video-tile', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getAllByText('Shared a video', { includeHiddenElements: true })).toHaveLength(1);
+  });
+
   it('offers no Like action while the like is in flight', () => {
     render(<MemberFeedCard item={item} onOpen={jest.fn()} onToggleLike={jest.fn()} likePending />);
     const card = screen.getByRole('button', { name: /Morning from the yard/ });

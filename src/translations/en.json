@@ -140,10 +140,17 @@
     "media": {
       "closeImage": "Close image",
       "downloadFile": "Download file",
+      "imageFailed": "Photo unavailable",
       "openImage": "View image full screen",
+      "openImageOf": "View photo {{index}} of {{total}} full screen",
+      "photoOne": "1 photo",
+      "photoOther": "{{count}} photos",
+      "playVideo": "Play video",
       "unavailable": "Media unavailable",
       "unsupported": "Unsupported content: {{type}}",
       "unsupportedA11y": "Unsupported Circle content: {{type}}",
+      "video": "Video",
+      "videoFailed": "This video couldn't load.",
       "view": "View media"
     },
     "pinned": {

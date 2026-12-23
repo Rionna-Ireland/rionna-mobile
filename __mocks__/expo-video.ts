@@ -1,6 +1,9 @@
 import { View } from 'react-native';
 
 const player = {
+  status: 'readyToPlay',
+  addListener: jest.fn(() => ({ remove: jest.fn() })),
+  replaceAsync: jest.fn(async () => {}),
   muted: false,
   loop: false,
   play: jest.fn(),

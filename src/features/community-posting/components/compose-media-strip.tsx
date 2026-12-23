@@ -6,6 +6,7 @@ import { ScrollView, View } from 'react-native';
 import { Button, colors, IconButton, Image, MonoLabel, MotionPressable, ProgressBar, Text } from '@/components/ui';
 import { CloseV2, PlayV2 } from '@/components/ui/icons/v2';
 import { MAX_IMAGES, MAX_VIDEOS } from '@/features/community-posting/lib/limits';
+import { formatDuration } from '@/features/member-content/lib/content-format';
 import { translate } from '@/lib/i18n';
 
 type ComposeMediaStripProps = {
@@ -18,11 +19,6 @@ type ComposeMediaStripProps = {
   onRetry: (id: string) => void;
 };
 
-function formatDuration(ms: number) {
-  const total = Math.round(ms / 1000);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
-}
-
 function Thumb({ item, onRemove, onRetry }: { item: ComposeMediaItem; onRemove: () => void; onRetry: () => void }) {
   const { media, status, progress } = item;
   return (
@@ -33,7 +29,7 @@ function Thumb({ item, onRemove, onRetry }: { item: ComposeMediaItem; onRemove: 
             <View className="size-28 items-center justify-center bg-ink">
               <PlayV2 color={colors.white} size={28} />
               {media.duration
-                ? <MonoLabel tone="white" className="absolute bottom-2 left-2">{formatDuration(media.duration)}</MonoLabel>
+                ? <MonoLabel tone="white" className="absolute bottom-2 left-2">{formatDuration(media.duration / 1000)}</MonoLabel>
                 : null}
             </View>
           )}

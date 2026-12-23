@@ -26,17 +26,30 @@ export function roleLabel(role: AuthorRole, label?: string | null): string {
   return (role === 'expert' && label?.trim()) || translate(ROLE_KEY[role]);
 }
 
+/** What a feed card shows: its photos, and whether there is a video. */
+export function feedItemMedia(item: MemberFeedItem): { uris: string[]; hasVideo: boolean } {
+  return {
+    uris: item.imageUrls ?? (item.imageUrl ? [item.imageUrl] : []),
+    hasVideo: item.hasVideo ?? item.videoDurationSeconds !== undefined,
+  };
+}
+
 /**
  * Everything VoiceOver needs from the card in one label (S14-08 A-004):
  * "Jane Doyle, Stable Updates, 2h ago, Morning from the yard, The horses…, 9 likes, 4 comments".
  */
 export function feedCardSummary(item: MemberFeedItem): string {
+  const { uris, hasVideo } = feedItemMedia(item);
   return a11ySummary([
     authorDisplayName(item.authorName),
     item.spaceName,
     formatRelativeTime(item.createdAt),
     item.title,
-    item.excerpt,
+    item.excerpt === item.title ? null : item.excerpt,
+    uris.length > 0
+      ? translate(uris.length === 1 ? 'community.media.photoOne' : 'community.media.photoOther', { count: uris.length })
+      : null,
+    hasVideo ? translate('community.media.video') : null,
     item.isLiked ? translate('community.like.liked') : null,
     likeCountLabel(item.likeCount),
     commentCountLabel(item.commentCount),

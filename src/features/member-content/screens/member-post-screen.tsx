@@ -17,7 +17,6 @@ import {
   BrandedRefreshControl,
   Button,
   Card,
-  Image,
   RefreshIndicator,
   ScreenHeader,
   Text,
@@ -37,9 +36,11 @@ import {
 } from '@/features/member-content/api/use-post-comments';
 import { usePostLike } from '@/features/member-content/api/use-post-like';
 import { CircleTiptapRenderer } from '@/features/member-content/components/circle-tiptap-renderer';
+import { SinglePhoto } from '@/features/member-content/components/post-media';
 import { ActivityRow, AuthorHeader } from '@/features/member-content/components/post-parts';
 import { CommentComposer, CommentsSection } from '@/features/member-content/components/thread-comments';
 import { ThreadSkeleton } from '@/features/member-content/components/thread-skeleton';
+import { collectImageUris, learnedRatio } from '@/features/member-content/lib/media-size';
 import { formatRelativeTime } from '@/features/member-content/lib/space-tag';
 import { hydrateCircleDoc } from '@/features/member-content/tiptap/hydrate';
 import { circleDocHasContent } from '@/features/member-content/tiptap/native-support';
@@ -135,16 +136,9 @@ function PostCard({
         roleLabelText={post.authorRoleLabel}
       />
       {post.title ? <Text variant="display-sm">{post.title}</Text> : null}
-      {post.imageUrl
-        ? (
-            <Image
-              source={{ uri: post.imageUrl }}
-              className="aspect-video w-full rounded-md bg-secondary-container"
-              contentFit="cover"
-              cachePolicy="memory-disk"
-              accessibilityLabel={post.title}
-            />
-          )
+      {/* The cover is the body's first photo, so show it only when the body has none. */}
+      {post.imageUrl && collectImageUris(hydratedDoc).length === 0
+        ? <SinglePhoto uri={post.imageUrl} ratio={learnedRatio(post.imageUrl)} accessibilityLabel={post.title} />
         : null}
       {circleDocHasContent(hydratedDoc)
         ? <CircleTiptapRenderer doc={hydratedDoc} onOpenUrl={onOpenUrl} />
